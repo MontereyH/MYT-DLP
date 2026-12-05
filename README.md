@@ -1,6 +1,6 @@
 # MYT-DLP
 
-**MYT-DLP** is a fast, native macOS downloader for YouTube and YouTube Music built on top of `yt-dlp`. It runs as a real Mac app (no browser windows or heavy Electron wrapper), manages its own tools for you, and wraps everything in a bold, high-contrast Neo-Brutalist interface.
+**MYT-DLP** is a fast, native macOS downloader for YouTube and YouTube Music built on top of [yt-dlp](https://github.com/yt-dlp/yt-dlp). It runs as a real Mac app (no browser windows or heavy Electron wrapper), manages its own tools for you, and wraps everything in a bold, high-contrast Neo-Brutalist interface.
 
 > **Experimental AI-Coded Project:** Every line of code in this repository was intentionally written purely by AI as an experiment—it just happens to be genuinely useful in practice. Keep that in mind if you're inspecting the internals or running it on your machine.
 
@@ -93,3 +93,13 @@ swift test --disable-xctest --enable-swift-testing \
 ```
 
 *(Working with an AI coding assistant? Point it to [AGENTS.md](AGENTS.md) for the internal architecture and build notes.)*
+
+---
+
+## Acknowledgments
+
+MYT-DLP is an unofficial macOS GUI wrapper and is not affiliated with any of the upstream projects below. It does **not** bundle or redistribute their binaries—instead, when you install or update dependencies inside the app, MYT-DLP fetches the official upstream builds directly and automatically from their respective repositories and build servers:
+
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** — Powers all media extraction, playlist parsing, downloading, metadata tagging, and cookie handling.
+- **[FFmpeg](https://ffmpeg.org/)** (static macOS builds via [Martin Riedl's FFmpeg build server](https://ffmpeg.martin-riedl.de/)) — Handles audio/video muxing, container conversions, and cover art embedding.
+- **[Deno](https://github.com/denoland/deno)** — Provides the JavaScript runtime used by modern `yt-dlp` for YouTube extraction.
