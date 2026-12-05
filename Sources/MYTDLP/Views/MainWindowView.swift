@@ -3,6 +3,7 @@ import MYTDLPCore
 
 public enum AppTab: String, CaseIterable, Identifiable {
     case download = "DOWNLOAD"
+    case batch = "BATCH"
     case queue = "QUEUE"
     case settings = "SETTINGS"
 
@@ -58,6 +59,8 @@ public struct MainWindowView: View {
                     switch selectedTab {
                     case .download:
                         DownloadWorkspaceView(selectedTab: $selectedTab)
+                    case .batch:
+                        BatchWorkspaceView(selectedTab: $selectedTab)
                     case .queue:
                         QueueView(selectedTab: $selectedTab)
                     case .settings:
@@ -149,7 +152,17 @@ public struct MainWindowView: View {
 
     private func tabButton(for tab: AppTab) -> some View {
         let isSelected = selectedTab == tab
-        let badgeCount = tab == .queue ? (downloadManager.activeCount + downloadManager.queuedCount) : 0
+        let badgeCount: Int = {
+            switch tab {
+            case .queue:
+                return downloadManager.activeCount + downloadManager.queuedCount
+            case .batch:
+                return downloadManager.batchEntries.count
+            default:
+                return 0
+            }
+        }()
+        let badgeFill: Color = tab == .batch ? NeoPalette.cyan : NeoPalette.coral
 
         return Button {
             selectedTab = tab
@@ -161,7 +174,7 @@ public struct MainWindowView: View {
                         .font(.system(size: 10, weight: .black, design: .monospaced))
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
-                        .background(NeoPalette.coral)
+                        .background(badgeFill)
                         .foregroundStyle(NeoPalette.ink)
                         .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
                         .overlay(

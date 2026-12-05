@@ -13,6 +13,7 @@
 - **Smart YouTube vs. YouTube Music defaults**:
   - Paste a `youtube.com` or `youtu.be` link and MYT-DLP sets itself up for **MP4** video (or whatever YouTube default you prefer).
   - Paste a `music.youtube.com` link and it automatically switches to **MP3** (or your chosen YouTube Music audio format) right below the URL box.
+- **Batch downloads into custom folders**: Open the **BATCH** tab to name a destination folder, list multiple YouTube and YouTube Music links (including playlists), customize each link's format/quality individually, and download everything straight into that folder.
 - **Full control over playlists**: When you paste a playlist—or several links at once—MYT-DLP loads the track list with thumbnails, lengths, and checkboxes so you can pick exactly what to download and skip the rest.
 - **Clean tags & artwork**: Audio and video downloads automatically embed metadata tags and album cover art when supported.
 
@@ -45,7 +46,11 @@ When you open MYT-DLP for the first time, it checks whether `yt-dlp` and `ffmpeg
 3. **Download**:
    - Press **Return** or click **DOWNLOAD NOW** for a single video or track.
    - For playlists and batches, click **LOAD PLAYLIST** / **INSPECT BATCH**, uncheck anything you want to skip, and click **DOWNLOAD SELECTED**.
-4. **Track progress** in the **QUEUE** tab—watch live speed and ETA, reveal finished files in Finder, retry failed jobs, or inspect raw `yt-dlp` logs if something goes wrong.
+4. **Batch downloads into a named folder**:
+   - Switch to the **BATCH** tab, enter a required folder name (with live path preview and optional parent directory override), and add or paste one or more YouTube and YouTube Music links.
+   - Each link starts with its smart YouTube / YouTube Music default format and can be overridden per row (plus a **VIDEO ONLY** / **FULL PLAYLIST** toggle for `watch?v=...&list=...` links; pure playlist links auto-expand into your batch folder).
+   - Click **DOWNLOAD BATCH** to queue all links into your named folder and jump to the **QUEUE** tab, where each item displays a folder badge and a quick **FOLDER** button to open it in Finder.
+5. **Track progress** in the **QUEUE** tab—watch live speed and ETA, reveal finished files in Finder, retry failed jobs, or inspect raw `yt-dlp` logs if something goes wrong.
 
 ---
 

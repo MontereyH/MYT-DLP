@@ -138,13 +138,20 @@ public struct QueueView: View {
                 Text("NO DOWNLOADS IN QUEUE")
                     .font(.system(size: 16, weight: .black))
                     .foregroundStyle(NeoPalette.ink)
-                Text("Paste a YouTube or YouTube Music URL in the Download tab to get started.")
+                Text("Paste a YouTube or YouTube Music URL in Download, or build a multi-link folder in Batch.")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.black.opacity(0.68))
-                Button("GO TO DOWNLOAD") {
-                    selectedTab = .download
+                HStack(spacing: 10) {
+                    Button("GO TO DOWNLOAD") {
+                        selectedTab = .download
+                    }
+                    .buttonStyle(NeoButtonStyle(fill: NeoPalette.yellow, shadowOffset: 4))
+
+                    Button("OPEN BATCH") {
+                        selectedTab = .batch
+                    }
+                    .buttonStyle(NeoButtonStyle(fill: NeoPalette.cyan, shadowOffset: 4))
                 }
-                .buttonStyle(NeoButtonStyle(fill: NeoPalette.yellow, shadowOffset: 4))
             }
         }
     }
@@ -167,6 +174,9 @@ public struct QueueView: View {
                             if item.sourceKind == .youtubeMusic {
                                 NeoBadge("YT MUSIC", fill: NeoPalette.magenta)
                             }
+                            if let batchFolder = item.batchFolderName {
+                                batchFolderBadge(batchFolder)
+                            }
                         }
 
                         Text(item.title)
@@ -184,6 +194,20 @@ public struct QueueView: View {
 
                     // Action buttons
                     HStack(spacing: 8) {
+                        if item.batchFolderName != nil {
+                            Button {
+                                openFolderInFinder(item.destinationFolder)
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "folder.fill")
+                                        .font(.system(size: 10, weight: .black))
+                                    Text("FOLDER")
+                                }
+                            }
+                            .buttonStyle(NeoButtonStyle(fill: NeoPalette.lavender, borderWidth: 2, shadowOffset: 2, horizontalPadding: 9, verticalPadding: 6))
+                            .help("Open batch folder in Finder")
+                        }
+
                         if item.status == .completed {
                             Button("REVEAL") {
                                 revealInFinder(item: item)
@@ -302,6 +326,68 @@ public struct QueueView: View {
         case .failed: return NeoPalette.coral
         default: return NeoPalette.cyan
         }
+    }
+
+    @ViewBuilder
+    private func batchFolderBadge(_ folderName: String) -> some View {
+        switch appTheme {
+        case .neoBrutalist:
+            HStack(spacing: 4) {
+                Image(systemName: "folder.fill")
+                    .font(.system(size: 9.5, weight: .black))
+                Text(folderName)
+                    .font(.system(size: 11, weight: .black, design: .monospaced))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(NeoPalette.ink)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(NeoPalette.lavender)
+            .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .stroke(NeoPalette.ink, lineWidth: 2)
+            )
+
+        case .skeuomorphic:
+            let tone = SkeuoPalette.tone(for: NeoPalette.lavender)
+            HStack(spacing: 4) {
+                Image(systemName: "folder.fill")
+                    .font(.system(size: 9.5, weight: .bold))
+                Text(folderName)
+                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(tone.textColor)
+            .shadow(
+                color: tone.textIsLight ? Color.black.opacity(0.4) : Color.white.opacity(0.75),
+                radius: 0,
+                x: 0,
+                y: tone.textIsLight ? -0.5 : 0.5
+            )
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background {
+                ZStack {
+                    tone.gradient
+                    VStack(spacing: 0) {
+                        Color.white.opacity(0.32)
+                        Color.clear
+                    }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(tone.border.opacity(0.85), lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.14), radius: 1.5, x: 0, y: 1)
+        }
+    }
+
+    private func openFolderInFinder(_ folderURL: URL) {
+        try? FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(folderURL)
     }
 
     private func revealInFinder(item: DownloadItem) {

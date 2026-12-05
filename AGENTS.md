@@ -29,7 +29,8 @@ Sources/
   MYTDLPCore/
     Models/
       AppSettings.swift             # AppSettings (Codable, Sendable) + SettingsStore (@MainActor ObservableObject, UserDefaults)
-      DownloadTask.swift            # DownloadStatus, DownloadItem (capped 100-line log ring)
+      BatchModels.swift             # BatchEntry, BatchParseResult, BatchEnqueueSummary, BatchBuilder (URL parsing + folder sanitization)
+      DownloadTask.swift            # DownloadStatus, DownloadItem (capped 100-line log ring, optional batchFolderName)
       MediaFormat.swift             # MediaKind, OutputFormat, VideoResolution, AudioBitrate, BrowserCookieSource
       PlaylistModels.swift          # DetectedVideoItem, DetectedCollection, PlaylistJSONParser (NDJSON parser)
       URLClassification.swift       # SourceKind, URLAnalysisItem, InputAnalysis, URLInspector
@@ -45,9 +46,10 @@ Sources/
       AppIconManager.swift          # Runtime CoreGraphics NSImage icon renderer + NSApplication.applicationIconImage switcher
       NeoBrutalTheme.swift          # Dual-theme system (@Environment(\.appTheme)): Neo-Brutalist & Skeuomorphic primitives + surface modifiers
     Views/
-      MainWindowView.swift          # Top bar, DOWNLOAD / QUEUE / SETTINGS tabs, header dependency status pill
+      MainWindowView.swift          # Top bar, DOWNLOAD / BATCH / QUEUE / SETTINGS tabs, header dependency status pill
       DownloadWorkspaceView.swift   # URL entry, auto-switching format bar, playlist picker, active strip
-      QueueView.swift               # Queue stats, task cards, Finder reveal, retry/cancel, log viewer
+      BatchWorkspaceView.swift      # Batch folder naming, quick-add URL list, per-link format/quality selectors, batch enqueue
+      QueueView.swift               # Queue stats, task cards, batch folder badge/open action, Finder reveal, retry/cancel, log viewer
       SettingsView.swift            # Dependency installer/updater, download dir, YT vs YT Music defaults, cookies
 Tests/
   MYTDLPTests/
@@ -57,6 +59,7 @@ Tests/
     ProgressAndPlaylistParserTests.swift
     SettingsStoreTests.swift
     DependencyManagerTests.swift
+    BatchDownloadTests.swift
 ```
 
 ---
@@ -99,7 +102,13 @@ Tests/
      - `ffmpeg` & `ffprobe`: `https://ffmpeg.martin-riedl.de/redirect/latest/macos/<arm64|amd64>/release/{ffmpeg,ffprobe}.zip`
      - `deno`: `https://github.com/denoland/deno/releases/latest/download/deno-<aarch64|x86_64>-apple-darwin.zip`
    - Archives are unpacked to a temp dir via `/usr/bin/unzip`, binaries are `chmod 0755`, and `/usr/bin/xattr -dr com.apple.quarantine` is run on each installed binary.
-   - **Startup Grace Delay**: `DependencyManager.init` synchronously checks `FileManager.default.isExecutableFile` so already-installed binaries start as `isInstalled = true`. On launch (`MYTDLPApp.swift`), `refreshStatus()` and `waitForInstallPromptGracePeriod()` (1.5s default) run concurrently. UI prompts (`DownloadWorkspaceView.missingDependencyBanner` and `MainWindowView` `"SETUP NEEDED"` pill) gate on `dependencyManager.shouldShowInstallPrompt` (`hasCompletedInitialCheck && isReadyToPromptInstall && !areCoreDependenciesReady`) so users never see a false missing-dependency flash at startup.
+   - **Startup Grace Delay**: `DependencyManager.init` synchronously checks `FileManager.default.isExecutableFile` so already-installed binaries start as `isInstalled = true`. On launch (`MYTDLPApp.swift`), `refreshStatus()` and `waitForInstallPromptGracePeriod()` (1.5s default) run concurrently. UI prompts (`DownloadWorkspaceView.missingDependencyBanner`, `BatchWorkspaceView.missingDependencyBanner`, and `MainWindowView` `"SETUP NEEDED"` pill) gate on `dependencyManager.shouldShowInstallPrompt` (`hasCompletedInitialCheck && isReadyToPromptInstall && !areCoreDependenciesReady`) so users never see a false missing-dependency flash at startup.
+
+6. **Batch Download Workspace (`BatchModels`, `BatchWorkspaceView`, `DownloadManager`)**:
+   - `DownloadManager` owns the persistent batch draft state (`batchFolderName`, `batchCustomParentPath`, `batchEntries`) so navigating across tabs never drops an in-progress batch.
+   - `BatchBuilder.parseEntries(from:settings:existingURLs:)` parses single or multi-line URLs, deduplicates by normalized URL, and assigns each `BatchEntry` its source-specific default format/quality (`youtube` vs `youtubeMusic`) which users can override per row.
+   - `BatchBuilder.sanitizeBatchFolderName(_:)` requires a non-empty, non-traversal folder name (returning `nil` for blank or dot-only names) and resolves `<parentDir>/<sanitizedName>`.
+   - `DownloadManager.enqueueBatch(...)` queues single links immediately into the shared user-named folder (tagged with `DownloadItem.batchFolderName`) and auto-expands playlist entries (respecting the `URLInspector.stripPlaylistParameter` invariant on `watch?v=...&list=...` rows toggled between `VIDEO ONLY` and `FULL PLAYLIST`).
 
 ---
 
