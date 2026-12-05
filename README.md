@@ -2,6 +2,8 @@
 
 **MYT-DLP** is a fast, native macOS downloader for YouTube and YouTube Music built on top of `yt-dlp`. It runs as a real Mac app (no browser windows or heavy Electron wrapper), manages its own tools for you, and wraps everything in a bold, high-contrast Neo-Brutalist interface.
 
+> **Experimental AI-Coded Project:** Every line of code in this repository was intentionally written purely by AI as an experiment—it just happens to be genuinely useful in practice. Keep that in mind if you're inspecting the internals or running it on your machine.
+
 ---
 
 ## Why MYT-DLP?
@@ -73,6 +75,9 @@ swift run
 
 # Build a fresh standalone .app bundle in dist/MYT-DLP.app
 ./Scripts/build-app.sh
+
+# Package MYT-DLP v1.0 into a drag-and-drop installer DMG at dist/MYT-DLP-v1.0.dmg
+./Scripts/build-dmg.sh
 ```
 
 To run the unit test suite:

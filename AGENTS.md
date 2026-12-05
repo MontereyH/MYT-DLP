@@ -22,6 +22,8 @@ This document is written specifically for AI coding agents working in this repos
 Package.swift
 Scripts/
   build-app.sh                      # Release build, icon generation, Info.plist, ad-hoc codesign -> dist/MYT-DLP.app
+  build-dmg.sh                      # Packages dist/MYT-DLP.app + Applications symlink + Neo-Brutalist Retina background -> dist/MYT-DLP-v1.0.dmg
+  generate-dmg-bg.swift             # Generates multi-resolution Retina TIFF (660x440 @1x + 1320x880 @2x) DMG installer background
   generate-icon.swift               # Generates AppIcon.icns directly via CoreGraphics + ImageIO + ICNS binary chunks
 Sources/
   MYTDLPCore/
@@ -122,6 +124,7 @@ Tests/
 swift build
 swift test
 ./Scripts/build-app.sh
+./Scripts/build-dmg.sh
 ```
 
 ### Command Line Tools Only (without `Xcode.app`)

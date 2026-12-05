@@ -105,7 +105,7 @@ public struct MainWindowView: View {
                         .tracking(1.0)
                         .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
                         .shadow(color: appTheme == .skeuomorphic ? Color.white.opacity(0.85) : .clear, radius: 0, x: 0, y: 1)
-                    Text("MACOS MEDIA GRABBER")
+                    Text("MACOS MEDIA GRABBER · V1.0")
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
                         .foregroundStyle(appTheme == .neoBrutalist ? Color.black.opacity(0.65) : SkeuoPalette.mutedInk)
                 }
