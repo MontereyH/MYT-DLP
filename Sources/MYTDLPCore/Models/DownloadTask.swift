@@ -49,6 +49,7 @@ public struct DownloadItem: Identifiable, Sendable, Equatable {
     public let resolution: VideoResolution
     public let bitrate: AudioBitrate
     public let destinationFolder: URL
+    public let batchFolderName: String?
     public let thumbnailURL: URL?
 
     public var status: DownloadStatus
@@ -69,6 +70,7 @@ public struct DownloadItem: Identifiable, Sendable, Equatable {
         resolution: VideoResolution,
         bitrate: AudioBitrate,
         destinationFolder: URL,
+        batchFolderName: String? = nil,
         thumbnailURL: URL? = nil,
         status: DownloadStatus = .queued,
         progress: Double = 0,
@@ -87,6 +89,7 @@ public struct DownloadItem: Identifiable, Sendable, Equatable {
         self.resolution = resolution
         self.bitrate = bitrate
         self.destinationFolder = destinationFolder
+        self.batchFolderName = batchFolderName
         self.thumbnailURL = thumbnailURL
         self.status = status
         self.progress = progress

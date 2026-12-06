@@ -8,10 +8,19 @@ public final class DownloadManager: ObservableObject {
     @Published public var inspectionError: String?
     @Published public private(set) var items: [DownloadItem] = []
 
+    // MARK: - Batch Workspace Draft State
+    @Published public var batchFolderName: String = ""
+    @Published public var batchCustomParentPath: String? = nil
+    @Published public var batchEntries: [BatchEntry] = []
+    @Published public private(set) var isExpandingBatch: Bool = false
+    @Published public private(set) var batchExpansionProgressText: String = ""
+    @Published public var batchError: String? = nil
+
     private let settingsStore: SettingsStore
     private let dependencyManager: DependencyManager
     private var runningTasks: [UUID: Task<Void, Never>] = [:]
     private var inspectionTask: Task<Void, Never>?
+    private var batchExpansionTask: Task<BatchEnqueueSummary?, Never>?
 
     public init(settingsStore: SettingsStore, dependencyManager: DependencyManager) {
         self.settingsStore = settingsStore
@@ -221,6 +230,291 @@ public final class DownloadManager: ObservableObject {
         items.insert(contentsOf: newItems.reversed(), at: 0)
         pumpQueue()
         return newItems.count
+    }
+
+    // MARK: - Batch Download Workspace & Enqueueing
+
+    public var batchParentDirectoryURL: URL {
+        if let custom = batchCustomParentPath?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !custom.isEmpty {
+            return URL(fileURLWithPath: (custom as NSString).expandingTildeInPath, isDirectory: true)
+        }
+        return settingsStore.settings.downloadDirectoryURL
+    }
+
+    public var sanitizedBatchFolderName: String? {
+        BatchBuilder.sanitizeBatchFolderName(batchFolderName)
+    }
+
+    public var resolvedBatchDestinationURL: URL? {
+        BatchBuilder.resolveDestinationFolder(
+            baseDirectory: batchParentDirectoryURL,
+            folderName: batchFolderName
+        )
+    }
+
+    @discardableResult
+    public func addBatchURLs(from rawText: String) -> BatchParseResult {
+        let existing = Set(batchEntries.map(\.url))
+        let result = BatchBuilder.parseEntries(
+            from: rawText,
+            settings: settingsStore.settings,
+            existingURLs: existing
+        )
+        if !result.entries.isEmpty {
+            batchEntries.append(contentsOf: result.entries)
+            batchError = nil
+        }
+        return result
+    }
+
+    public func removeBatchEntry(id: UUID) {
+        batchEntries.removeAll { $0.id == id }
+    }
+
+    public func clearBatchEntries() {
+        cancelBatchExpansion()
+        batchEntries.removeAll()
+        batchError = nil
+    }
+
+    public func updateBatchFormat(id: UUID, format: OutputFormat) {
+        guard let idx = batchEntries.firstIndex(where: { $0.id == id }) else { return }
+        batchEntries[idx].format = format
+    }
+
+    public func updateBatchResolution(id: UUID, resolution: VideoResolution) {
+        guard let idx = batchEntries.firstIndex(where: { $0.id == id }) else { return }
+        batchEntries[idx].resolution = resolution
+    }
+
+    public func updateBatchBitrate(id: UUID, bitrate: AudioBitrate) {
+        guard let idx = batchEntries.firstIndex(where: { $0.id == id }) else { return }
+        batchEntries[idx].bitrate = bitrate
+    }
+
+    public func updateBatchSingleVideoOnly(id: UUID, singleVideoOnly: Bool) {
+        guard let idx = batchEntries.firstIndex(where: { $0.id == id }) else { return }
+        batchEntries[idx].singleVideoOnly = singleVideoOnly
+    }
+
+    public func resetBatchFormatsToDefaults() {
+        let currentSettings = settingsStore.settings
+        for idx in batchEntries.indices {
+            batchEntries[idx].resetToDefault(using: currentSettings)
+        }
+    }
+
+    public func cancelBatchExpansion() {
+        batchExpansionTask?.cancel()
+        batchExpansionTask = nil
+        isExpandingBatch = false
+        batchExpansionProgressText = ""
+    }
+
+    public func startBatchDownload() async -> BatchEnqueueSummary? {
+        let entriesSnapshot = batchEntries
+        let folderSnapshot = batchFolderName
+        let parentSnapshot = batchParentDirectoryURL
+
+        let summary = await enqueueBatch(
+            entries: entriesSnapshot,
+            folderName: folderSnapshot,
+            parentDirectory: parentSnapshot
+        )
+
+        guard let summary else { return nil }
+
+        if summary.failedExpansionURLs.isEmpty {
+            if summary.queuedCount > 0 {
+                batchEntries.removeAll()
+                batchFolderName = ""
+            }
+        } else {
+            let failedSet = Set(summary.failedExpansionURLs)
+            batchEntries.removeAll { !failedSet.contains($0.url) }
+        }
+
+        return summary
+    }
+
+    public func enqueueBatch(
+        entries: [BatchEntry],
+        folderName: String,
+        parentDirectory: URL? = nil
+    ) async -> BatchEnqueueSummary? {
+        batchExpansionTask?.cancel()
+        batchError = nil
+
+        guard let sanitizedName = BatchBuilder.sanitizeBatchFolderName(folderName) else {
+            batchError = "Enter a valid folder name before starting the batch download."
+            return nil
+        }
+
+        guard !entries.isEmpty else {
+            batchError = "Add at least one YouTube or YouTube Music link to the batch."
+            return nil
+        }
+
+        guard dependencyManager.areCoreDependenciesReady else {
+            batchError = "Install yt-dlp and ffmpeg in Settings before starting batch downloads."
+            return nil
+        }
+
+        let baseDir = parentDirectory ?? settingsStore.settings.downloadDirectoryURL
+        let dest = baseDir.appendingPathComponent(sanitizedName, isDirectory: true)
+
+        do {
+            try FileManager.default.createDirectory(at: dest, withIntermediateDirectories: true)
+        } catch {
+            batchError = "Could not create folder \"\(sanitizedName)\": \(error.localizedDescription)"
+            return nil
+        }
+
+        let hasPlaylists = entries.contains(where: \.shouldExpandAsPlaylist)
+        if !hasPlaylists {
+            let newItems = entries.map { entry in
+                DownloadItem(
+                    url: entry.effectiveURL,
+                    title: entry.effectiveURL,
+                    sourceKind: entry.sourceKind,
+                    format: entry.format,
+                    resolution: entry.resolution,
+                    bitrate: entry.bitrate,
+                    destinationFolder: dest,
+                    batchFolderName: sanitizedName
+                )
+            }
+            items.insert(contentsOf: newItems.reversed(), at: 0)
+            pumpQueue()
+            return BatchEnqueueSummary(
+                queuedCount: newItems.count,
+                failedExpansionURLs: [],
+                destinationFolder: dest,
+                folderName: sanitizedName
+            )
+        }
+
+        let task = Task<BatchEnqueueSummary?, Never> { [weak self] in
+            guard let self else { return nil }
+            self.isExpandingBatch = true
+            defer {
+                self.isExpandingBatch = false
+                self.batchExpansionProgressText = ""
+                self.batchExpansionTask = nil
+            }
+
+            let ytDlpURL = self.dependencyManager.ytDlpURL
+            let binDir = self.dependencyManager.binDirectory
+            let cookieBrowser = self.settingsStore.settings.cookieBrowser
+            let denoPath = FileManager.default.isExecutableFile(atPath: self.dependencyManager.denoURL.path)
+                ? self.dependencyManager.denoURL
+                : nil
+
+            let totalPlaylists = entries.filter(\.shouldExpandAsPlaylist).count
+            var expandedPlaylists = 0
+            var totalQueued = 0
+            var failedURLs: [String] = []
+            var lastFailureMessage: String? = nil
+
+            for entry in entries {
+                if Task.isCancelled { break }
+
+                if !entry.shouldExpandAsPlaylist {
+                    let singleItem = DownloadItem(
+                        url: entry.effectiveURL,
+                        title: entry.effectiveURL,
+                        sourceKind: entry.sourceKind,
+                        format: entry.format,
+                        resolution: entry.resolution,
+                        bitrate: entry.bitrate,
+                        destinationFolder: dest,
+                        batchFolderName: sanitizedName
+                    )
+                    self.items.insert(singleItem, at: 0)
+                    totalQueued += 1
+                    self.pumpQueue()
+                    continue
+                }
+
+                expandedPlaylists += 1
+                self.batchExpansionProgressText = "Expanding playlist \(expandedPlaylists) of \(totalPlaylists)..."
+
+                let args = CommandBuilder.inspectionArguments(
+                    for: [entry.effectiveURL],
+                    noPlaylist: false,
+                    cookieBrowser: cookieBrowser,
+                    binDirectory: binDir,
+                    denoPath: denoPath
+                )
+
+                do {
+                    let result = try await ProcessRunner.runCapturingOutput(
+                        executableURL: ytDlpURL,
+                        arguments: args,
+                        binDirectory: binDir
+                    )
+                    if Task.isCancelled { break }
+
+                    let lines = result.stdout.components(separatedBy: .newlines)
+                    let collection = PlaylistJSONParser.parse(
+                        ndjsonLines: lines,
+                        fallbackSourceKind: entry.sourceKind,
+                        fallbackTitle: sanitizedName
+                    )
+
+                    if collection.items.isEmpty {
+                        failedURLs.append(entry.url)
+                        let errLine = result.stderr
+                            .components(separatedBy: .newlines)
+                            .last(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
+                        lastFailureMessage = errLine ?? "No tracks found in playlist URL."
+                    } else {
+                        let expandedItems = collection.items.map { video in
+                            DownloadItem(
+                                url: video.webpageURL,
+                                title: video.title,
+                                sourceKind: video.sourceKind,
+                                format: entry.format,
+                                resolution: entry.resolution,
+                                bitrate: entry.bitrate,
+                                destinationFolder: dest,
+                                batchFolderName: sanitizedName,
+                                thumbnailURL: video.thumbnailURL
+                            )
+                        }
+                        self.items.insert(contentsOf: expandedItems.reversed(), at: 0)
+                        totalQueued += expandedItems.count
+                        self.pumpQueue()
+                    }
+                } catch {
+                    if Task.isCancelled { break }
+                    failedURLs.append(entry.url)
+                    lastFailureMessage = error.localizedDescription
+                }
+            }
+
+            if !failedURLs.isEmpty {
+                let prefix = failedURLs.count == 1
+                    ? "1 playlist link could not be expanded"
+                    : "\(failedURLs.count) playlist links could not be expanded"
+                if let lastFailureMessage {
+                    self.batchError = "\(prefix): \(lastFailureMessage)"
+                } else {
+                    self.batchError = "\(prefix)."
+                }
+            }
+
+            return BatchEnqueueSummary(
+                queuedCount: totalQueued,
+                failedExpansionURLs: failedURLs,
+                destinationFolder: dest,
+                folderName: sanitizedName
+            )
+        }
+
+        batchExpansionTask = task
+        return await task.value
     }
 
     // MARK: - Queue Controls

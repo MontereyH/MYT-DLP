@@ -9,6 +9,10 @@ public struct QueueView: View {
     @Environment(\.appTheme) private var appTheme
     @State private var expandedLogIDs: Set<UUID> = []
 
+    private var themeStyle: any AppThemeStyle {
+        AppThemeRegistry.style(for: appTheme)
+    }
+
     public init(selectedTab: Binding<AppTab>) {
         self._selectedTab = selectedTab
     }
@@ -39,10 +43,10 @@ public struct QueueView: View {
 
     private var summaryHeader: some View {
         HStack(spacing: 12) {
-            statBlock(title: "ACTIVE", count: downloadManager.activeCount, fill: NeoPalette.cyan)
-            statBlock(title: "QUEUED", count: downloadManager.queuedCount, fill: NeoPalette.yellow)
-            statBlock(title: "DONE", count: downloadManager.completedCount, fill: NeoPalette.mint)
-            statBlock(title: "FAILED", count: downloadManager.failedCount, fill: NeoPalette.coral)
+            ThemeStatBlock(title: "ACTIVE", count: downloadManager.activeCount, fill: NeoPalette.cyan)
+            ThemeStatBlock(title: "QUEUED", count: downloadManager.queuedCount, fill: NeoPalette.yellow)
+            ThemeStatBlock(title: "DONE", count: downloadManager.completedCount, fill: NeoPalette.mint)
+            ThemeStatBlock(title: "FAILED", count: downloadManager.failedCount, fill: NeoPalette.coral)
 
             Spacer()
 
@@ -62,89 +66,29 @@ public struct QueueView: View {
         }
     }
 
-    @ViewBuilder
-    private func statBlock(title: String, count: Int, fill: Color) -> some View {
-        switch appTheme {
-        case .neoBrutalist:
-            HStack(spacing: 8) {
-                Text(title)
-                    .font(.system(size: 11, weight: .black, design: .monospaced))
-                Text("\(count)")
-                    .font(.system(size: 15, weight: .black, design: .monospaced))
-            }
-            .foregroundStyle(NeoPalette.ink)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(fill)
-            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .stroke(NeoPalette.ink, lineWidth: 2.5)
-            )
-            .background(
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(NeoPalette.ink)
-                    .offset(x: 3, y: 3)
-            )
-            .padding(.trailing, 3)
-            .padding(.bottom, 3)
-
-        case .skeuomorphic:
-            let tone = SkeuoPalette.tone(for: fill)
-            HStack(spacing: 8) {
-                Text(title)
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                Text("\(count)")
-                    .font(.system(size: 15, weight: .heavy, design: .monospaced))
-            }
-            .foregroundStyle(tone.textColor)
-            .shadow(
-                color: tone.textIsLight ? Color.black.opacity(0.42) : Color.white.opacity(0.75),
-                radius: 0,
-                x: 0,
-                y: tone.textIsLight ? -0.8 : 0.8
-            )
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background {
-                ZStack {
-                    tone.gradient
-                    VStack(spacing: 0) {
-                        Color.white.opacity(0.32)
-                        Color.clear
-                    }
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .stroke(Color.white.opacity(0.55), lineWidth: 1)
-                    .padding(1)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(tone.border, lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(0.20), radius: 3, x: 0, y: 1.5)
-        }
-    }
-
     private var emptyState: some View {
         NeoCard(background: NeoPalette.surface, borderWidth: 3, shadowOffset: 6, padding: 28) {
             VStack(spacing: 14) {
                 Image(systemName: "tray.fill")
                     .font(.system(size: 36, weight: .black))
-                    .foregroundStyle(NeoPalette.ink)
+                    .foregroundStyle(themeStyle.primaryTextColor)
                 Text("NO DOWNLOADS IN QUEUE")
                     .font(.system(size: 16, weight: .black))
-                    .foregroundStyle(NeoPalette.ink)
-                Text("Paste a YouTube or YouTube Music URL in the Download tab to get started.")
+                    .foregroundStyle(themeStyle.primaryTextColor)
+                Text("Paste a YouTube or YouTube Music URL in Download, or build a multi-link folder in Batch.")
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Color.black.opacity(0.68))
-                Button("GO TO DOWNLOAD") {
-                    selectedTab = .download
+                    .foregroundStyle(themeStyle.secondaryTextColor)
+                HStack(spacing: 10) {
+                    Button("GO TO DOWNLOAD") {
+                        selectedTab = .download
+                    }
+                    .buttonStyle(NeoButtonStyle(fill: NeoPalette.yellow, shadowOffset: 4))
+
+                    Button("OPEN BATCH") {
+                        selectedTab = .batch
+                    }
+                    .buttonStyle(NeoButtonStyle(fill: NeoPalette.cyan, shadowOffset: 4))
                 }
-                .buttonStyle(NeoButtonStyle(fill: NeoPalette.yellow, shadowOffset: 4))
             }
         }
     }
@@ -167,16 +111,19 @@ public struct QueueView: View {
                             if item.sourceKind == .youtubeMusic {
                                 NeoBadge("YT MUSIC", fill: NeoPalette.magenta)
                             }
+                            if let batchFolder = item.batchFolderName {
+                                ThemeFolderBadge(batchFolder)
+                            }
                         }
 
                         Text(item.title)
                             .font(.system(size: 14, weight: .black))
-                            .foregroundStyle(NeoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                             .lineLimit(2)
 
                         Text(item.destinationFolder.path)
                             .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Color.black.opacity(0.6))
+                            .foregroundStyle(themeStyle.subtleTextColor)
                             .lineLimit(1)
                     }
 
@@ -184,6 +131,20 @@ public struct QueueView: View {
 
                     // Action buttons
                     HStack(spacing: 8) {
+                        if item.batchFolderName != nil {
+                            Button {
+                                openFolderInFinder(item.destinationFolder)
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "folder.fill")
+                                        .font(.system(size: 10, weight: .black))
+                                    Text("FOLDER")
+                                }
+                            }
+                            .buttonStyle(NeoButtonStyle(fill: NeoPalette.lavender, borderWidth: 2, shadowOffset: 2, horizontalPadding: 9, verticalPadding: 6))
+                            .help("Open batch folder in Finder")
+                        }
+
                         if item.status == .completed {
                             Button("REVEAL") {
                                 revealInFinder(item: item)
@@ -263,12 +224,12 @@ public struct QueueView: View {
                             if item.logLines.isEmpty {
                                 Text("No log output yet.")
                                     .font(.system(size: 10, design: .monospaced))
-                                    .foregroundStyle(Color.black.opacity(0.6))
+                                    .foregroundStyle(themeStyle.subtleTextColor)
                             } else {
                                 ForEach(Array(item.logLines.enumerated()), id: \.offset) { _, line in
                                     Text(line)
                                         .font(.system(size: 10, design: .monospaced))
-                                        .foregroundStyle(NeoPalette.ink)
+                                        .foregroundStyle(themeStyle.primaryTextColor)
                                         .textSelection(.enabled)
                                 }
                             }
@@ -302,6 +263,11 @@ public struct QueueView: View {
         case .failed: return NeoPalette.coral
         default: return NeoPalette.cyan
         }
+    }
+
+    private func openFolderInFinder(_ folderURL: URL) {
+        try? FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(folderURL)
     }
 
     private func revealInFinder(item: DownloadItem) {

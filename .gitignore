@@ -6,3 +6,11 @@ xcuserdata/
 *.xcodeproj
 *.app
 *.dmg
+
+# Windows / .NET build artifacts
+Windows/**/bin/
+Windows/**/obj/
+Windows/dist/
+.vs/
+*.user
+*.suo

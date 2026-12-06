@@ -34,17 +34,21 @@ struct MYTDLPApp: App {
 
     var body: some Scene {
         WindowGroup("MYT-DLP") {
+            let activeTheme = settingsStore.settings.theme
+            let activeColorScheme = AppThemeRegistry.style(for: activeTheme).preferredColorScheme
+
             MainWindowView(selectedTab: $selectedTab)
                 .environmentObject(settingsStore)
                 .environmentObject(dependencyManager)
                 .environmentObject(downloadManager)
-                .environment(\.appTheme, settingsStore.settings.theme)
+                .environment(\.appTheme, activeTheme)
+                .background(WindowAppearanceConfigurator(theme: activeTheme))
                 .frame(minWidth: 920, minHeight: 680)
-                .preferredColorScheme(.light)
+                .preferredColorScheme(activeColorScheme)
                 .onAppear {
-                    AppIconManager.applyAppIcon(for: settingsStore.settings.theme)
+                    AppIconManager.applyAppIcon(for: activeTheme)
                 }
-                .onChange(of: settingsStore.settings.theme) { _, newTheme in
+                .onChange(of: activeTheme) { _, newTheme in
                     AppIconManager.applyAppIcon(for: newTheme)
                 }
                 .task {
