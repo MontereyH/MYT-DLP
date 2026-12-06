@@ -1,0 +1,465 @@
+<UserControl x:Class="MYTDLP.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:MYTDLP.Theme"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="22,20,22,22">
+
+            <!-- 1. Dependencies Manager -->
+            <theme:NeoCard CardBackground="{StaticResource NeoSurfaceBrush}"
+                           CardBorderThickness="3"
+                           ShadowOffset="6"
+                           CardPadding="18"
+                           Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="YT-DLP &amp; DEPENDENCY MANAGER"
+                                   Style="{StaticResource NeoSectionHeaderTextStyle}" />
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <theme:NeoButton x:Name="CheckUpdatesBtn"
+                                             Content="CHECK UPDATES"
+                                             Fill="{StaticResource NeoSurfaceBrush}"
+                                             BorderThickness="2"
+                                             ShadowOffset="3"
+                                             Padding="12,6"
+                                             FontSize="11.5"
+                                             Margin="0,0,8,0"
+                                             Click="OnCheckUpdatesClick" />
+                            <theme:NeoButton x:Name="InstallAllBtn"
+                                             Content="↻ INSTALL / UPDATE ALL"
+                                             Fill="{StaticResource NeoYellowBrush}"
+                                             BorderThickness="2.5"
+                                             ShadowOffset="4"
+                                             Padding="15,7"
+                                             Click="OnInstallAllClick" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Managed Tool Rows -->
+                    <ItemsControl x:Name="ToolsItemsControl" Margin="0,0,0,10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource NeoSubCardBorderStyle}"
+                                        Padding="12"
+                                        Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <WrapPanel Orientation="Horizontal" Margin="0,0,0,3">
+                                                    <TextBlock Text="{Binding DisplayNameUpper}"
+                                                               FontFamily="{StaticResource NeoMonoFont}"
+                                                               FontSize="13"
+                                                               FontWeight="Black"
+                                                               Foreground="{StaticResource NeoInkBrush}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="0,0,8,0" />
+                                                    <theme:NeoBadge Text="{Binding InstalledBadgeText}"
+                                                                    Fill="{StaticResource NeoMintBrush}"
+                                                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
+                                                                    Margin="0,0,6,0" />
+                                                    <theme:NeoBadge Text="{Binding MissingBadgeText}"
+                                                                    Fill="{Binding IsRequired, Converter={StaticResource RequiredToMissingBrush}}"
+                                                                    Visibility="{Binding IsInstalled, Converter={StaticResource InverseBoolToVis}}"
+                                                                    Margin="0,0,6,0" />
+                                                    <theme:NeoBadge Text="{Binding LatestBadgeText}"
+                                                                    Fill="{StaticResource NeoYellowBrush}"
+                                                                    Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}" />
+                                                </WrapPanel>
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           FontFamily="{StaticResource NeoUiFont}"
+                                                           FontSize="11"
+                                                           FontWeight="Medium"
+                                                           Foreground="{StaticResource NeoMutedInkBrush}" />
+                                            </StackPanel>
+
+                                            <theme:NeoButton Grid.Column="1"
+                                                             Content="{Binding ActionButtonTitle}"
+                                                             BorderThickness="2"
+                                                             ShadowOffset="3"
+                                                             Padding="12,6"
+                                                             FontSize="11.5"
+                                                             VerticalAlignment="Center"
+                                                             Click="OnInstallSingleToolClick">
+                                                <theme:NeoButton.Fill>
+                                                    <MultiBinding Converter="{StaticResource ToolActionBrush}">
+                                                        <Binding Path="IsInstalled" />
+                                                        <Binding Path="UpdateAvailable" />
+                                                    </MultiBinding>
+                                                </theme:NeoButton.Fill>
+                                            </theme:NeoButton>
+                                        </Grid>
+
+                                        <StackPanel Visibility="{Binding IsWorking, Converter={StaticResource BoolToVis}}" Margin="0,8,0,0">
+                                            <theme:NeoProgressBar Value="{Binding Progress}"
+                                                                  Fill="{StaticResource NeoCyanBrush}"
+                                                                  BarHeight="12"
+                                                                  Margin="0,0,0,4" />
+                                            <TextBlock Text="{Binding StatusMessage}"
+                                                       FontFamily="{StaticResource NeoMonoFont}"
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource NeoInkBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Dependency Error -->
+                    <Border x:Name="DepErrorBanner"
+                            Visibility="Collapsed"
+                            Background="{StaticResource NeoCoralTintBrush}"
+                            BorderBrush="{StaticResource NeoInkBrush}"
+                            BorderThickness="2"
+                            CornerRadius="3"
+                            Padding="10"
+                            Margin="0,0,0,10">
+                        <TextBlock x:Name="DepErrorText"
+                                   FontFamily="{StaticResource NeoMonoFont}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource NeoInkBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Installer Log -->
+                    <StackPanel x:Name="InstallerLogSection" Visibility="Collapsed" Margin="0,0,0,12">
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="INSTALLER LOG"
+                                       FontFamily="{StaticResource NeoMonoFont}"
+                                       FontSize="10"
+                                       FontWeight="Black"
+                                       Foreground="{StaticResource NeoInkBrush}"
+                                       VerticalAlignment="Center" />
+                            <theme:NeoButton Grid.Column="1"
+                                             Content="CLEAR"
+                                             Fill="{StaticResource NeoMutedSurfaceBrush}"
+                                             BorderThickness="1.5"
+                                             ShadowOffset="1.5"
+                                             Padding="8,3"
+                                             FontSize="10"
+                                             Click="OnClearInstallLogsClick" />
+                        </Grid>
+
+                        <Border Style="{StaticResource NeoRecessedBorderStyle}" CornerRadius="2" Height="96">
+                            <TextBox x:Name="InstallerLogTextBox"
+                                     IsReadOnly="True"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     FontFamily="{StaticResource NeoMonoFont}"
+                                     FontSize="10"
+                                     Foreground="{StaticResource NeoInkBrush}"
+                                     Padding="8"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Bin Path Footer -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="BIN PATH:"
+                                   FontFamily="{StaticResource NeoMonoFont}"
+                                   FontSize="10"
+                                   FontWeight="Black"
+                                   Foreground="{StaticResource NeoSubtleInkBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <TextBlock x:Name="BinPathText"
+                                   Grid.Column="1"
+                                   FontFamily="{StaticResource NeoMonoFont}"
+                                   FontSize="11"
+                                   FontWeight="Medium"
+                                   Foreground="{StaticResource NeoInkBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0" />
+                        <theme:NeoButton Grid.Column="2"
+                                         Content="OPEN BIN FOLDER"
+                                         Fill="{StaticResource NeoMutedSurfaceBrush}"
+                                         BorderThickness="2"
+                                         ShadowOffset="2"
+                                         Padding="10,5"
+                                         FontSize="11"
+                                         Click="OnOpenBinFolderClick" />
+                    </Grid>
+                </StackPanel>
+            </theme:NeoCard>
+
+            <!-- 2. Default Download Directory -->
+            <theme:NeoCard CardBackground="{StaticResource NeoSurfaceBrush}"
+                           CardBorderThickness="3"
+                           ShadowOffset="6"
+                           CardPadding="18"
+                           Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="DEFAULT DOWNLOAD DIRECTORY" Style="{StaticResource NeoSectionHeaderTextStyle}" Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource NeoRecessedBorderStyle}" Padding="12,9" Margin="0,0,10,0">
+                            <TextBlock x:Name="DownloadDirPathText"
+                                       FontFamily="{StaticResource NeoMonoFont}"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource NeoInkBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <theme:NeoButton Content="CHOOSE FOLDER..."
+                                             Fill="{StaticResource NeoYellowBrush}"
+                                             BorderThickness="2"
+                                             ShadowOffset="3"
+                                             Padding="13,7"
+                                             FontSize="11.5"
+                                             Margin="0,0,8,0"
+                                             Click="OnChooseDownloadFolderClick" />
+                            <theme:NeoButton Content="OPEN IN EXPLORER"
+                                             Fill="{StaticResource NeoSurfaceBrush}"
+                                             BorderThickness="2"
+                                             ShadowOffset="3"
+                                             Padding="13,7"
+                                             FontSize="11.5"
+                                             Margin="0,0,8,0"
+                                             Click="OnOpenDownloadFolderClick" />
+                            <theme:NeoButton Content="RESET"
+                                             Fill="{StaticResource NeoMutedSurfaceBrush}"
+                                             BorderThickness="2"
+                                             ShadowOffset="3"
+                                             Padding="12,7"
+                                             FontSize="11.5"
+                                             Click="OnResetDownloadFolderClick" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Put playlist downloads into a named subfolder" FontSize="13" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                            <TextBlock Text="Creates a folder inside your download directory named after the playlist title" FontSize="11" FontWeight="Medium" Foreground="{StaticResource NeoMutedInkBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <theme:NeoToggleSwitch x:Name="PlaylistSubfolderToggle" Grid.Column="1" VerticalAlignment="Center" Click="OnPlaylistSubfolderToggleClick" />
+                    </Grid>
+                </StackPanel>
+            </theme:NeoCard>
+
+            <!-- 3. Default Download Formats (YouTube vs YouTube Music) -->
+            <theme:NeoCard CardBackground="{StaticResource NeoSurfaceBrush}"
+                           CardBorderThickness="3"
+                           ShadowOffset="6"
+                           CardPadding="18"
+                           Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="DEFAULT DOWNLOAD FORMATS" Style="{StaticResource NeoSectionHeaderTextStyle}" Margin="0,0,0,14" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- YouTube Default -->
+                        <Border Grid.Column="0" Style="{StaticResource NeoSubCardBorderStyle}" Padding="14">
+                            <StackPanel>
+                                <theme:NeoBadge Text="YOUTUBE LINKS" Fill="{StaticResource NeoCoralBrush}" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                                <TextBlock Text="Default Format" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" Margin="0,0,0,8" />
+                                <WrapPanel x:Name="DefaultYtFormatPanel" Margin="0,0,0,10" />
+
+                                <StackPanel x:Name="DefaultYtResolutionSection">
+                                    <TextBlock Text="Default Video Resolution" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" Margin="0,2,0,8" />
+                                    <WrapPanel x:Name="DefaultYtResolutionPanel" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- YouTube Music Default -->
+                        <Border Grid.Column="2" Style="{StaticResource NeoSubCardBorderStyle}" Padding="14">
+                            <StackPanel>
+                                <theme:NeoBadge Text="YOUTUBE MUSIC LINKS" Fill="{StaticResource NeoMagentaBrush}" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                                <TextBlock Text="Default Format (Auto-applied to music.youtube.com)" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <WrapPanel x:Name="DefaultYtmFormatPanel" Margin="0,0,0,10" />
+
+                                <StackPanel x:Name="DefaultYtmBitrateSection">
+                                    <TextBlock Text="Default Audio Bitrate" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" Margin="0,2,0,8" />
+                                    <WrapPanel x:Name="DefaultYtmBitratePanel" />
+                                </StackPanel>
+
+                                <theme:NeoBadge x:Name="DefaultYtmLosslessBadge"
+                                                Text="LOSSLESS FORMAT"
+                                                Fill="{StaticResource NeoMintBrush}"
+                                                HorizontalAlignment="Left"
+                                                Visibility="Collapsed"
+                                                Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </theme:NeoCard>
+
+            <!-- 4. Metadata, Concurrency & Cookies -->
+            <theme:NeoCard CardBackground="{StaticResource NeoSurfaceBrush}"
+                           CardBorderThickness="3"
+                           ShadowOffset="6"
+                           CardPadding="18">
+                <StackPanel>
+                    <TextBlock Text="METADATA, CONCURRENCY &amp; COOKIES" Style="{StaticResource NeoSectionHeaderTextStyle}" Margin="0,0,0,14" />
+
+                    <!-- Embed Metadata -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Embed metadata tags (artist, title, album, date)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                            <TextBlock Text="Passes --embed-metadata to yt-dlp for audio and video containers" FontSize="11" FontWeight="Medium" Foreground="{StaticResource NeoMutedInkBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <theme:NeoToggleSwitch x:Name="EmbedMetadataToggle" Grid.Column="1" VerticalAlignment="Center" Click="OnEmbedMetadataToggleClick" />
+                    </Grid>
+
+                    <Rectangle Height="1.5" Fill="#22000000" Margin="0,0,0,12" />
+
+                    <!-- Embed Thumbnail -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Embed cover art / thumbnail" FontSize="13" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                            <TextBlock Text="Automatically converts thumbnails to JPG and embeds them into MP3, M4A, FLAC, MP4, etc." FontSize="11" FontWeight="Medium" Foreground="{StaticResource NeoMutedInkBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <theme:NeoToggleSwitch x:Name="EmbedThumbnailToggle" Grid.Column="1" VerticalAlignment="Center" Click="OnEmbedThumbnailToggleClick" />
+                    </Grid>
+
+                    <Rectangle Height="1.5" Fill="#22000000" Margin="0,0,0,12" />
+
+                    <!-- Max Concurrent Downloads -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Max concurrent downloads" FontSize="13" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                            <TextBlock Text="Number of parallel yt-dlp jobs when downloading playlists or batches" FontSize="11" FontWeight="Medium" Foreground="{StaticResource NeoMutedInkBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel x:Name="ConcurrencyChipsPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Rectangle Height="1.5" Fill="#22000000" Margin="0,0,0,12" />
+
+                    <!-- Browser Cookies + cookies.txt -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="Browser cookies (--cookies-from-browser / --cookies)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                            <TextBlock Text="Optional: use signed-in browser cookies or an exported cookies.txt for age-restricted, members-only, or private playlists" FontSize="11" FontWeight="Medium" Foreground="{StaticResource NeoMutedInkBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <ComboBox x:Name="CookieBrowserComboBox"
+                                  Grid.Column="1"
+                                  Style="{StaticResource NeoComboBoxStyle}"
+                                  Background="{StaticResource NeoCanvasBrush}"
+                                  Width="210"
+                                  VerticalAlignment="Center"
+                                  SelectionChanged="OnCookieBrowserChanged" />
+                    </Grid>
+
+                    <!-- Windows Chromium Cookie Tip -->
+                    <Border x:Name="ChromiumCookieTipBanner"
+                            Visibility="Collapsed"
+                            Background="{StaticResource NeoMutedSurfaceBrush}"
+                            BorderBrush="{StaticResource NeoInkBrush}"
+                            BorderThickness="2"
+                            CornerRadius="3"
+                            Padding="10"
+                            Margin="0,10,0,0">
+                        <TextBlock Text="WINDOWS TIP: Modern Chrome/Edge/Brave use App-Bound Encryption and lock their cookie database while running. If yt-dlp fails to read cookies, try closing the browser first, using Firefox, or exporting a Netscape cookies.txt file."
+                                   FontFamily="{StaticResource NeoMonoFont}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource NeoInkBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- cookies.txt Picker Row -->
+                    <Grid x:Name="CookiesFileRow" Visibility="Collapsed" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource NeoRecessedBorderStyle}" Padding="10,7" Margin="0,0,8,0">
+                            <TextBlock x:Name="CookiesFilePathText"
+                                       Text="No cookies.txt selected"
+                                       FontFamily="{StaticResource NeoMonoFont}"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource NeoSubtleInkBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <theme:NeoButton Content="CHOOSE FILE..."
+                                             Fill="{StaticResource NeoYellowBrush}"
+                                             BorderThickness="2"
+                                             ShadowOffset="2"
+                                             Padding="11,5"
+                                             FontSize="11"
+                                             Margin="0,0,6,0"
+                                             Click="OnChooseCookiesFileClick" />
+                            <theme:NeoButton x:Name="ClearCookiesFileBtn"
+                                             Content="CLEAR"
+                                             Visibility="Collapsed"
+                                             Fill="{StaticResource NeoMutedSurfaceBrush}"
+                                             BorderThickness="2"
+                                             ShadowOffset="2"
+                                             Padding="9,5"
+                                             FontSize="11"
+                                             Click="OnClearCookiesFileClick" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </theme:NeoCard>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

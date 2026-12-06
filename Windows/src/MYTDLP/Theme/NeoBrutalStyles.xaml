@@ -1,0 +1,436 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theme="clr-namespace:MYTDLP.Theme">
+
+    <!-- Exact Neo-Brutalist Palette -->
+    <SolidColorBrush x:Key="NeoCanvasBrush" Color="#FFFDF5" />
+    <SolidColorBrush x:Key="NeoSurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="NeoMutedSurfaceBrush" Color="#F3EFE4" />
+    <SolidColorBrush x:Key="NeoInkBrush" Color="#000000" />
+    <SolidColorBrush x:Key="NeoMutedInkBrush" Color="#AD000000" />
+    <SolidColorBrush x:Key="NeoSubtleInkBrush" Color="#99000000" />
+
+    <SolidColorBrush x:Key="NeoYellowBrush" Color="#FFE500" />
+    <SolidColorBrush x:Key="NeoCoralBrush" Color="#FF5252" />
+    <SolidColorBrush x:Key="NeoCoralTintBrush" Color="#38FF5252" />
+    <SolidColorBrush x:Key="NeoMagentaBrush" Color="#FF4D8D" />
+    <SolidColorBrush x:Key="NeoMintBrush" Color="#69F0AE" />
+    <SolidColorBrush x:Key="NeoCyanBrush" Color="#40C4FF" />
+    <SolidColorBrush x:Key="NeoCyanStripBrush" Color="#4740C4FF" />
+    <SolidColorBrush x:Key="NeoCyanTintBrush" Color="#2940C4FF" />
+    <SolidColorBrush x:Key="NeoLavenderBrush" Color="#D8B4FE" />
+    <SolidColorBrush x:Key="NeoOrangeBrush" Color="#FF9E40" />
+
+    <!-- Fonts -->
+    <FontFamily x:Key="NeoUiFont">Segoe UI</FontFamily>
+    <FontFamily x:Key="NeoMonoFont">Cascadia Mono, Consolas, Courier New</FontFamily>
+
+    <!-- Converters -->
+    <theme:BoolToVisibilityConverter x:Key="BoolToVis" />
+    <theme:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
+    <theme:NullOrEmptyToVisibilityConverter x:Key="HasValueToVis" />
+    <theme:NullOrEmptyToVisibilityConverter x:Key="NoValueToVis" Invert="True" />
+    <theme:SourceKindToBrushConverter x:Key="SourceToBrush" />
+    <theme:DownloadStatusToBrushConverter x:Key="StatusToBrush" />
+    <theme:DownloadStatusToProgressBrushConverter x:Key="StatusToProgressBrush" />
+    <theme:FormatKindToBrushConverter x:Key="FormatToBrush" />
+    <theme:EnumDisplayNameConverter x:Key="EnumLabel" />
+    <theme:InverseBoolConverter x:Key="InverseBool" />
+    <theme:BoolToOpacityConverter x:Key="SelectedToOpacity" TrueOpacity="1.0" FalseOpacity="0.6" />
+    <theme:ProgressWidthConverter x:Key="ProgressWidthConverter" />
+    <theme:RequiredToMissingBrushConverter x:Key="RequiredToMissingBrush" />
+    <theme:ToolActionBrushConverter x:Key="ToolActionBrush" />
+
+    <!-- Repeating 24x24 Warm Cream Dot-Grid Background -->
+    <DrawingBrush x:Key="NeoDotGridBrush"
+                  TileMode="Tile"
+                  Viewport="0,0,24,24"
+                  ViewportUnits="Absolute"
+                  Stretch="None">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFDF5">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,24,24" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#15000000">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="12,12" RadiusX="1.1" RadiusY="1.1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!-- Reusable Surface Styles -->
+    <Style x:Key="NeoRecessedBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource NeoCanvasBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource NeoInkBrush}" />
+        <Setter Property="BorderThickness" Value="2.5" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <Style x:Key="NeoSubCardBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource NeoCanvasBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource NeoInkBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <Style x:Key="NeoSectionHeaderTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource NeoUiFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Black" />
+        <Setter Property="Foreground" Value="{StaticResource NeoInkBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- NeoCard -->
+    <Style TargetType="{x:Type theme:NeoCard}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type theme:NeoCard}">
+                    <Grid>
+                        <Border Background="{StaticResource NeoInkBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Margin="{TemplateBinding ShadowMargin}" />
+                        <Border Background="{TemplateBinding CardBackground}"
+                                BorderBrush="{StaticResource NeoInkBrush}"
+                                BorderThickness="{TemplateBinding CardBorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Margin="{TemplateBinding BodyMargin}"
+                                Padding="{TemplateBinding CardPadding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- NeoButton (Tactile Press-Down) -->
+    <Style TargetType="{x:Type theme:NeoButton}">
+        <Setter Property="FontFamily" Value="{StaticResource NeoUiFont}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Black" />
+        <Setter Property="Foreground" Value="{StaticResource NeoInkBrush}" />
+        <Setter Property="BorderThickness" Value="2.5" />
+        <Setter Property="Padding" Value="15,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type theme:NeoButton}">
+                    <Grid x:Name="Root">
+                        <Border Background="{StaticResource NeoInkBrush}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Margin="{TemplateBinding ShadowMargin}" />
+                        <Border x:Name="Face"
+                                Background="{TemplateBinding Fill}"
+                                BorderBrush="{StaticResource NeoInkBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Margin="{TemplateBinding BodyMargin}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Face" Property="Margin" Value="{Binding PressedMargin, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.52" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- NeoChip (Selectable Pill) -->
+    <Style TargetType="{x:Type theme:NeoChip}">
+        <Setter Property="FontFamily" Value="{StaticResource NeoMonoFont}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource NeoInkBrush}" />
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type theme:NeoChip}">
+                    <Grid Margin="0,0,3,3">
+                        <Border x:Name="Shadow"
+                                Background="{StaticResource NeoInkBrush}"
+                                CornerRadius="3"
+                                Margin="1.5,1.5,-1.5,-1.5" />
+                        <Border x:Name="Face"
+                                Background="{StaticResource NeoSurfaceBrush}"
+                                BorderBrush="{StaticResource NeoInkBrush}"
+                                BorderThickness="2"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{Binding ActiveBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="Face" Property="BorderThickness" Value="2.5" />
+                            <Setter TargetName="Shadow" Property="Margin" Value="3,3,-3,-3" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Face" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform X="1.5" Y="1.5" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- NeoBadge -->
+    <Style TargetType="{x:Type theme:NeoBadge}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type theme:NeoBadge}">
+                    <Border Background="{TemplateBinding Fill}"
+                            BorderBrush="{StaticResource NeoInkBrush}"
+                            BorderThickness="2"
+                            CornerRadius="2"
+                            Padding="7,2.5"
+                            SnapsToDevicePixels="True">
+                        <TextBlock Text="{TemplateBinding Text}"
+                                   FontFamily="{StaticResource NeoMonoFont}"
+                                   FontSize="10.5"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource NeoInkBrush}"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- NeoProgressBar -->
+    <Style TargetType="{x:Type theme:NeoProgressBar}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type theme:NeoProgressBar}">
+                    <Grid Height="{TemplateBinding BarHeight}" x:Name="TrackGrid">
+                        <Border Background="{StaticResource NeoMutedSurfaceBrush}"
+                                CornerRadius="3"
+                                ClipToBounds="True">
+                            <Border Background="{TemplateBinding Fill}"
+                                    HorizontalAlignment="Left"
+                                    CornerRadius="1">
+                                <Border.Width>
+                                    <MultiBinding Converter="{StaticResource ProgressWidthConverter}">
+                                        <Binding ElementName="TrackGrid" Path="ActualWidth" />
+                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Value" />
+                                    </MultiBinding>
+                                </Border.Width>
+                            </Border>
+                        </Border>
+                        <Border BorderBrush="{StaticResource NeoInkBrush}"
+                                BorderThickness="2.5"
+                                CornerRadius="3" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- NeoToggleSwitch -->
+    <Style TargetType="{x:Type theme:NeoToggleSwitch}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type theme:NeoToggleSwitch}">
+                    <Border x:Name="Track"
+                            Width="48"
+                            Height="26"
+                            Background="{StaticResource NeoMutedSurfaceBrush}"
+                            BorderBrush="{StaticResource NeoInkBrush}"
+                            BorderThickness="2.5"
+                            CornerRadius="3"
+                            Padding="2">
+                        <Border x:Name="Thumb"
+                                Width="17"
+                                Height="17"
+                                Background="{StaticResource NeoInkBrush}"
+                                CornerRadius="2"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{Binding ActiveBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- NeoCheckbox -->
+    <Style TargetType="{x:Type theme:NeoCheckbox}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type theme:NeoCheckbox}">
+                    <Border x:Name="Box"
+                            Width="22"
+                            Height="22"
+                            Background="{StaticResource NeoSurfaceBrush}"
+                            BorderBrush="{StaticResource NeoInkBrush}"
+                            BorderThickness="2.5"
+                            CornerRadius="2">
+                        <Path x:Name="CheckMark"
+                              Data="M 3,8.5 L 7,12.5 L 14,4.5"
+                              Stroke="{StaticResource NeoInkBrush}"
+                              StrokeThickness="2.8"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Visibility="Collapsed"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{Binding ActiveBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- NeoComboBox -->
+    <Style x:Key="NeoComboBoxStyle" TargetType="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource NeoMonoFont}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource NeoInkBrush}" />
+        <Setter Property="Background" Value="{StaticResource NeoYellowBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource NeoInkBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="9,5" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton x:Name="ToggleBtn"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      Focusable="False"
+                                      ClickMode="Press"
+                                      Cursor="Hand">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                            BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                            BorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                            CornerRadius="2"
+                                            Padding="{Binding Padding, RelativeSource={RelativeSource AncestorType=ComboBox}}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ContentPresenter Grid.Column="0"
+                                                              Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                              ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                              VerticalAlignment="Center"
+                                                              HorizontalAlignment="Left"
+                                                              Margin="0,0,6,0" />
+                                            <Path Grid.Column="1"
+                                                  Data="M 0,0 L 4,4.5 L 8,0"
+                                                  Stroke="{StaticResource NeoInkBrush}"
+                                                  StrokeThickness="2"
+                                                  VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+
+                        <Popup x:Name="PART_Popup"
+                               Placement="Bottom"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <Grid Margin="0,3,4,4">
+                                <Border Background="{StaticResource NeoInkBrush}"
+                                        CornerRadius="3"
+                                        Margin="3,3,-3,-3" />
+                                <Border Background="{StaticResource NeoSurfaceBrush}"
+                                        BorderBrush="{StaticResource NeoInkBrush}"
+                                        BorderThickness="2.5"
+                                        CornerRadius="3"
+                                        MinWidth="{Binding ActualWidth, ElementName=ToggleBtn}"
+                                        MaxHeight="280">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ComboBoxItem">
+                    <Setter Property="FontFamily" Value="{StaticResource NeoMonoFont}" />
+                    <Setter Property="FontSize" Value="11.5" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Foreground" Value="{StaticResource NeoInkBrush}" />
+                    <Setter Property="Padding" Value="10,6" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ComboBoxItem">
+                                <Border x:Name="ItemBg" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter TargetName="ItemBg" Property="Background" Value="{StaticResource NeoYellowBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="ItemBg" Property="Background" Value="{StaticResource NeoMintBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

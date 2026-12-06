@@ -1,6 +1,6 @@
 # MYT-DLP
 
-**MYT-DLP** is a fast, native macOS downloader for YouTube and YouTube Music built on top of [yt-dlp](https://github.com/yt-dlp/yt-dlp). It runs as a real Mac app (no browser windows or heavy Electron wrapper), manages its own tools for you, and wraps everything in a bold, high-contrast Neo-Brutalist interface.
+**MYT-DLP** is a fast, native desktop downloader for YouTube and YouTube Music built on top of [yt-dlp](https://github.com/yt-dlp/yt-dlp) for **macOS** (Swift / SwiftUI) and **Windows** (C# / WPF). Both variants run as real native desktop apps (no browser windows or heavy Electron wrapper), manage their own tools for you, and wrap everything in a bold, high-contrast Neo-Brutalist interface.
 
 > **Experimental AI-Coded Project:** Every line of code in this repository was intentionally written purely by AI as an experiment—it just happens to be genuinely useful in practice. Keep that in mind if you're inspecting the internals or running it on your machine.
 
@@ -8,8 +8,8 @@
 
 ## Why MYT-DLP?
 
-- **Built specifically for Mac**: Written in Swift and SwiftUI, so it opens quickly, stays lightweight, and behaves like a native macOS app.
-- **No Homebrew or terminal setup required**: You can install and update `yt-dlp`, `ffmpeg`, `ffprobe`, and `deno` right inside the app with a single click.
+- **Built natively for macOS and Windows**: Swift + SwiftUI on macOS and C# + WPF (.NET 10) on Windows—fast startup, lightweight footprint, and native OS integration (Finder / File Explorer, native folder pickers, keyboard shortcuts).
+- **No Homebrew, winget, or terminal setup required**: You can install and update `yt-dlp`, `ffmpeg`, `ffprobe`, and `deno` right inside the app with a single click.
 - **Smart YouTube vs. YouTube Music defaults**:
   - Paste a `youtube.com` or `youtu.be` link and MYT-DLP sets itself up for **MP4** video (or whatever YouTube default you prefer).
   - Paste a `music.youtube.com` link and it automatically switches to **MP3** (or your chosen YouTube Music audio format) right below the URL box.
@@ -22,16 +22,16 @@
 ## Getting Started
 
 ### 1. Open the App
-Launch **MYT-DLP**:
-```bash
-open dist/MYT-DLP.app
-```
-*(You can also drag `dist/MYT-DLP.app` into your `/Applications` folder if you'd like to keep it alongside your other Mac apps.)*
+- **macOS**: Launch `dist/MYT-DLP.app` (or drag it into `/Applications`):
+  ```bash
+  open dist/MYT-DLP.app
+  ```
+- **Windows**: Double-click the standalone portable executable `Windows\dist\MYT-DLP.exe` (no installation or .NET runtime required).
 
 ### 2. Install the Built-In Tools (First Run)
 When you open MYT-DLP for the first time, it checks whether `yt-dlp` and `ffmpeg` are ready. If they aren't installed yet:
 1. Click **INSTALL NOW** on the prompt banner (or open the **SETTINGS** tab and click **INSTALL / UPDATE ALL**).
-2. MYT-DLP downloads `yt-dlp`, static `ffmpeg`/`ffprobe`, and `deno` into `~/Library/Application Support/MYT-DLP/bin/` so nothing clutters the rest of your Mac.
+2. MYT-DLP downloads `yt-dlp`, static `ffmpeg`/`ffprobe`, and `deno` into its own app-managed `bin` folder (`~/Library/Application Support/MYT-DLP/bin/` on macOS, `%LOCALAPPDATA%\MYT-DLP\bin\` on Windows) so nothing clutters your system `PATH`.
 
 ---
 
@@ -56,23 +56,26 @@ When you open MYT-DLP for the first time, it checks whether `yt-dlp` and `ffmpeg
 
 ## Settings & Browser Cookies
 
-Open the **SETTINGS** tab (or press `⌘,`) whenever you want to:
+Open the **SETTINGS** tab (or press `⌘,` on macOS / `Ctrl+,` on Windows) whenever you want to:
 - **Update dependencies** (`yt-dlp`, `ffmpeg`, `deno`) with one click.
-- **Change your download folder** (defaults to `~/Downloads/MYT-DLP`) and choose whether playlists get their own subfolders.
+- **Change your download folder** (defaults to `~/Downloads/MYT-DLP` on macOS or `%USERPROFILE%\Downloads\MYT-DLP` on Windows) and choose whether playlists get their own subfolders.
 - **Set separate defaults** for regular **YouTube** links and **YouTube Music** links.
 - **Enable metadata, cover art, concurrent downloads**, and **browser cookies** for age-restricted, members-only, or private playlists.
-- **Switch themes (secretly tucked away)**: Scroll to the bottom of Settings and click **APPEARANCE & THEME** to switch between the default **Neo-Brutalist** look and a classic brushed-aluminum **Skeuomorphic** theme—complete with a matching dynamic macOS Dock icon.
+- **Switch themes (macOS)**: Scroll to the bottom of Settings and click **APPEARANCE & THEME** to switch between the default **Neo-Brutalist** look and a classic brushed-aluminum **Skeuomorphic** theme—complete with a matching dynamic macOS Dock icon.
 
 ### A Quick Note on Browser Cookie Permissions
-macOS protects your browsers' saved cookies, so if you turn on **Browser cookies** in Settings, macOS may ask for permission:
-- **Safari or Firefox**: Open **System Settings → Privacy & Security → Full Disk Access**, add **MYT-DLP.app**, toggle it on, and quit (`⌘Q`) and reopen MYT-DLP. *(Note: if you ever rebuild the app from source, toggle Full Disk Access off and back on so macOS recognizes the newly built app.)*
-- **Chrome, Brave, Edge, or Arc**: The first time you download, macOS will ask for your password to let MYT-DLP read **`<Browser> Safe Storage`** from your Keychain—click **Allow** or **Always Allow**.
+- **macOS**:
+  - **Safari or Firefox**: Open **System Settings → Privacy & Security → Full Disk Access**, add **MYT-DLP.app**, toggle it on, and quit (`⌘Q`) and reopen MYT-DLP. *(Note: if you ever rebuild the app from source, toggle Full Disk Access off and back on so macOS recognizes the newly built app.)*
+  - **Chrome, Brave, Edge, or Arc**: The first time you download, macOS will ask for your password to let MYT-DLP read **`<Browser> Safe Storage`** from your Keychain—click **Allow** or **Always Allow**.
+- **Windows**:
+  - **Firefox** works directly with `--cookies-from-browser`.
+  - **Chrome, Edge, Brave, Opera, or Vivaldi**: Recent Windows Chromium builds use App-Bound Encryption and lock their cookie database while running. If direct browser reading fails, close the browser first, use **Firefox**, or pick **Cookies File (cookies.txt)** in Settings to supply an exported Netscape `cookies.txt` file.
 
 ---
 
 ## Building from Source (Optional)
 
-If you're a developer and want to build or modify MYT-DLP yourself (requires macOS 14+ and Swift Command Line Tools or Xcode):
+### macOS (macOS 14+ & Swift Command Line Tools or Xcode)
 
 ```bash
 # Run directly from source
@@ -85,7 +88,7 @@ swift run
 ./Scripts/build-dmg.sh
 ```
 
-To run the unit test suite:
+To run the macOS unit test suite:
 ```bash
 # With Xcode installed
 swift test
@@ -97,14 +100,27 @@ swift test --disable-xctest --enable-swift-testing \
   -Xlinker -rpath -Xlinker /Library/Developer/CommandLineTools/Library/Developer/Frameworks
 ```
 
+### Windows (Windows 10/11 & .NET 10 SDK)
+
+```powershell
+# Run directly from source
+dotnet run --project Windows/src/MYTDLP/MYTDLP.csproj
+
+# Run the xUnit unit test suite
+dotnet test Windows/tests/MYTDLPCore.Tests/MYTDLPCore.Tests.csproj
+
+# Build a standalone self-contained portable executable at Windows/dist/MYT-DLP.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File Windows/Scripts/build-exe.ps1
+```
+
 *(Working with an AI coding assistant? Point it to [AGENTS.md](AGENTS.md) for the internal architecture and build notes.)*
 
 ---
 
 ## Acknowledgments
 
-MYT-DLP is an unofficial macOS GUI wrapper and is not affiliated with any of the upstream projects below. It does **not** bundle or redistribute their binaries—instead, when you install or update dependencies inside the app, MYT-DLP fetches the official upstream builds directly and automatically from their respective repositories and build servers:
+MYT-DLP is an unofficial desktop GUI wrapper and is not affiliated with any of the upstream projects below. It does **not** bundle or redistribute their binaries—instead, when you install or update dependencies inside the app, MYT-DLP fetches the official upstream builds directly and automatically from their respective repositories and build servers:
 
 - **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** — Powers all media extraction, playlist parsing, downloading, metadata tagging, and cookie handling.
-- **[FFmpeg](https://ffmpeg.org/)** (static macOS builds via [Martin Riedl's FFmpeg build server](https://ffmpeg.martin-riedl.de/)) — Handles audio/video muxing, container conversions, and cover art embedding.
+- **[FFmpeg](https://ffmpeg.org/)** (static macOS builds via [Martin Riedl's FFmpeg build server](https://ffmpeg.martin-riedl.de/); static Windows builds via [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds)) — Handles audio/video muxing, container conversions, and cover art embedding.
 - **[Deno](https://github.com/denoland/deno)** — Provides the JavaScript runtime used by modern `yt-dlp` for YouTube extraction.

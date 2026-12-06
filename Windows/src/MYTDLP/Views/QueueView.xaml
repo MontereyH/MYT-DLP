@@ -1,0 +1,341 @@
+<UserControl x:Class="MYTDLP.Views.QueueView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:MYTDLP.Theme"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Summary Header -->
+        <Grid Grid.Row="0" Margin="22,18,22,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- ACTIVE -->
+                <Grid Margin="0,0,10,0">
+                    <Border Background="{StaticResource NeoInkBrush}" CornerRadius="3" Margin="3,3,0,0" />
+                    <Border Background="{StaticResource NeoCyanBrush}" BorderBrush="{StaticResource NeoInkBrush}" BorderThickness="2.5" CornerRadius="3" Margin="0,0,3,3" Padding="12,7">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="ACTIVE" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="ActiveCountText" Text="0" FontFamily="{StaticResource NeoMonoFont}" FontSize="15" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- QUEUED -->
+                <Grid Margin="0,0,10,0">
+                    <Border Background="{StaticResource NeoInkBrush}" CornerRadius="3" Margin="3,3,0,0" />
+                    <Border Background="{StaticResource NeoYellowBrush}" BorderBrush="{StaticResource NeoInkBrush}" BorderThickness="2.5" CornerRadius="3" Margin="0,0,3,3" Padding="12,7">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="QUEUED" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="QueuedCountText" Text="0" FontFamily="{StaticResource NeoMonoFont}" FontSize="15" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- DONE -->
+                <Grid Margin="0,0,10,0">
+                    <Border Background="{StaticResource NeoInkBrush}" CornerRadius="3" Margin="3,3,0,0" />
+                    <Border Background="{StaticResource NeoMintBrush}" BorderBrush="{StaticResource NeoInkBrush}" BorderThickness="2.5" CornerRadius="3" Margin="0,0,3,3" Padding="12,7">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="DONE" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="DoneCountText" Text="0" FontFamily="{StaticResource NeoMonoFont}" FontSize="15" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- FAILED -->
+                <Grid>
+                    <Border Background="{StaticResource NeoInkBrush}" CornerRadius="3" Margin="3,3,0,0" />
+                    <Border Background="{StaticResource NeoCoralBrush}" BorderBrush="{StaticResource NeoInkBrush}" BorderThickness="2.5" CornerRadius="3" Margin="0,0,3,3" Padding="12,7">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="FAILED" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="FailedCountText" Text="0" FontFamily="{StaticResource NeoMonoFont}" FontSize="15" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <theme:NeoButton x:Name="CancelAllBtn"
+                                 Content="CANCEL ALL"
+                                 Visibility="Collapsed"
+                                 Fill="{StaticResource NeoCoralBrush}"
+                                 BorderThickness="2.5"
+                                 ShadowOffset="3"
+                                 Padding="14,7"
+                                 Margin="0,0,8,0"
+                                 Click="OnCancelAllClick" />
+                <theme:NeoButton x:Name="ClearFinishedBtn"
+                                 Content="CLEAR FINISHED"
+                                 Visibility="Collapsed"
+                                 Fill="{StaticResource NeoSurfaceBrush}"
+                                 BorderThickness="2.5"
+                                 ShadowOffset="3"
+                                 Padding="14,7"
+                                 Click="OnClearFinishedClick" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Empty State -->
+        <Grid x:Name="EmptyStatePanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <theme:NeoCard CardBackground="{StaticResource NeoSurfaceBrush}"
+                           CardBorderThickness="3"
+                           ShadowOffset="6"
+                           CardPadding="28">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="▤" FontSize="34" FontWeight="Black" Foreground="{StaticResource NeoInkBrush}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+                    <TextBlock Text="NO DOWNLOADS IN QUEUE"
+                               FontFamily="{StaticResource NeoUiFont}"
+                               FontSize="16"
+                               FontWeight="Black"
+                               Foreground="{StaticResource NeoInkBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,6" />
+                    <TextBlock Text="Paste a YouTube or YouTube Music URL in Download, or build a multi-link folder in Batch."
+                               FontFamily="{StaticResource NeoUiFont}"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="{StaticResource NeoMutedInkBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,16" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <theme:NeoButton Content="GO TO DOWNLOAD"
+                                         Fill="{StaticResource NeoYellowBrush}"
+                                         ShadowOffset="4"
+                                         Padding="16,9"
+                                         Margin="0,0,10,0"
+                                         Click="OnGoToDownloadClick" />
+                        <theme:NeoButton Content="OPEN BATCH"
+                                         Fill="{StaticResource NeoCyanBrush}"
+                                         ShadowOffset="4"
+                                         Padding="16,9"
+                                         Click="OnOpenBatchClick" />
+                    </StackPanel>
+                </StackPanel>
+            </theme:NeoCard>
+        </Grid>
+
+        <!-- Queue Items List -->
+        <ScrollViewer x:Name="QueueListScroller"
+                      Grid.Row="1"
+                      Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="QueueItemsControl" Margin="22,0,22,22">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <theme:NeoCard CardBackground="{StaticResource NeoSurfaceBrush}"
+                                       CardBorderThickness="3"
+                                       ShadowOffset="5"
+                                       CardPadding="16"
+                                       Margin="0,0,0,12">
+                            <StackPanel>
+                                <!-- Top Row: Badges + Title + Action Buttons -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                            <theme:NeoBadge Text="{Binding StatusLabel}"
+                                                            Fill="{Binding Status, Converter={StaticResource StatusToBrush}}"
+                                                            Margin="0,0,6,3" />
+                                            <theme:NeoBadge Text="{Binding FormatBadge}"
+                                                            Fill="{StaticResource NeoYellowBrush}"
+                                                            Margin="0,0,6,3" />
+                                            <theme:NeoBadge Text="{Binding QualityBadge}"
+                                                            Fill="{StaticResource NeoCanvasBrush}"
+                                                            Visibility="{Binding QualityBadge, Converter={StaticResource HasValueToVis}}"
+                                                            Margin="0,0,6,3" />
+                                            <theme:NeoBadge Text="YT MUSIC"
+                                                            Fill="{StaticResource NeoMagentaBrush}"
+                                                            Visibility="{Binding IsYouTubeMusic, Converter={StaticResource BoolToVis}}"
+                                                            Margin="0,0,6,3" />
+                                            <Border Background="{StaticResource NeoLavenderBrush}"
+                                                    BorderBrush="{StaticResource NeoInkBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="2"
+                                                    Padding="7,2.5"
+                                                    Margin="0,0,6,3"
+                                                    Visibility="{Binding BatchFolderName, Converter={StaticResource HasValueToVis}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="📁 " FontSize="10" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding BatchFolderName}"
+                                                               FontFamily="{StaticResource NeoMonoFont}"
+                                                               FontSize="10.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="{StaticResource NeoInkBrush}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                        </WrapPanel>
+
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontFamily="{StaticResource NeoUiFont}"
+                                                   FontSize="14"
+                                                   FontWeight="Black"
+                                                   Foreground="{StaticResource NeoInkBrush}"
+                                                   TextWrapping="Wrap"
+                                                   MaxHeight="42"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <TextBlock Text="{Binding DestinationFolder}"
+                                                   FontFamily="{StaticResource NeoMonoFont}"
+                                                   FontSize="10"
+                                                   FontWeight="Medium"
+                                                   Foreground="{StaticResource NeoSubtleInkBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,3,0,0" />
+                                    </StackPanel>
+
+                                    <!-- Action Buttons -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                        <theme:NeoButton Content="📁 FOLDER"
+                                                         Fill="{StaticResource NeoLavenderBrush}"
+                                                         BorderThickness="2"
+                                                         ShadowOffset="2"
+                                                         Padding="9,5"
+                                                         FontSize="11"
+                                                         Margin="0,0,6,0"
+                                                         ToolTip="Open batch folder in Explorer"
+                                                         Visibility="{Binding BatchFolderName, Converter={StaticResource HasValueToVis}}"
+                                                         Click="OnOpenBatchFolderClick" />
+
+                                        <theme:NeoButton Content="REVEAL"
+                                                         Fill="{StaticResource NeoMintBrush}"
+                                                         BorderThickness="2"
+                                                         ShadowOffset="2"
+                                                         Padding="10,5"
+                                                         FontSize="11"
+                                                         Margin="0,0,6,0"
+                                                         ToolTip="Show file in Explorer"
+                                                         Visibility="{Binding IsCompleted, Converter={StaticResource BoolToVis}}"
+                                                         Click="OnRevealClick" />
+
+                                        <theme:NeoButton Content="CANCEL"
+                                                         Fill="{StaticResource NeoCoralBrush}"
+                                                         BorderThickness="2"
+                                                         ShadowOffset="2"
+                                                         Padding="10,5"
+                                                         FontSize="11"
+                                                         Margin="0,0,6,0"
+                                                         Visibility="{Binding IsTerminal, Converter={StaticResource InverseBoolToVis}}"
+                                                         Click="OnCancelItemClick" />
+
+                                        <theme:NeoButton Content="RETRY"
+                                                         Fill="{StaticResource NeoYellowBrush}"
+                                                         BorderThickness="2"
+                                                         ShadowOffset="2"
+                                                         Padding="10,5"
+                                                         FontSize="11"
+                                                         Margin="0,0,6,0"
+                                                         Visibility="{Binding IsRetryable, Converter={StaticResource BoolToVis}}"
+                                                         Click="OnRetryItemClick" />
+
+                                        <theme:NeoButton Content="{Binding LogButtonLabel}"
+                                                         Fill="{StaticResource NeoMutedSurfaceBrush}"
+                                                         BorderThickness="2"
+                                                         ShadowOffset="2"
+                                                         Padding="9,5"
+                                                         FontSize="11"
+                                                         Margin="0,0,6,0"
+                                                         Click="OnToggleLogClick" />
+
+                                        <theme:NeoButton Content="✕"
+                                                         Fill="{StaticResource NeoSurfaceBrush}"
+                                                         BorderThickness="2"
+                                                         ShadowOffset="2"
+                                                         Padding="9,5"
+                                                         FontSize="11"
+                                                         Visibility="{Binding IsTerminal, Converter={StaticResource BoolToVis}}"
+                                                         Click="OnRemoveItemClick" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Progress + Telemetry -->
+                                <theme:NeoProgressBar Value="{Binding Progress}"
+                                                      Fill="{Binding Status, Converter={StaticResource StatusToProgressBrush}}"
+                                                      BarHeight="16"
+                                                      Margin="0,0,0,6" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                        <TextBlock Text="{Binding ProgressPercentText}"
+                                                   FontFamily="{StaticResource NeoMonoFont}"
+                                                   FontSize="11"
+                                                   FontWeight="Black"
+                                                   Foreground="{StaticResource NeoInkBrush}"
+                                                   Margin="0,0,12,0" />
+                                        <StackPanel Orientation="Horizontal"
+                                                    Visibility="{Binding TotalSizeText, Converter={StaticResource HasValueToVis}}"
+                                                    Margin="0,0,12,0">
+                                            <TextBlock Text="SIZE: " FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                                            <TextBlock Text="{Binding TotalSizeText}" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Visibility="{Binding SpeedText, Converter={StaticResource HasValueToVis}}"
+                                                    Margin="0,0,12,0">
+                                            <TextBlock Text="SPEED: " FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                                            <TextBlock Text="{Binding SpeedText}" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Visibility="{Binding EtaText, Converter={StaticResource HasValueToVis}}">
+                                            <TextBlock Text="ETA: " FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                                            <TextBlock Text="{Binding EtaText}" FontFamily="{StaticResource NeoMonoFont}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource NeoInkBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding FailureReason}"
+                                               Visibility="{Binding FailureReason, Converter={StaticResource HasValueToVis}}"
+                                               FontFamily="{StaticResource NeoMonoFont}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource NeoCoralBrush}"
+                                               HorizontalAlignment="Right"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding FailureReason}" />
+                                </Grid>
+
+                                <!-- Expandable Log Drawer -->
+                                <Border Style="{StaticResource NeoRecessedBorderStyle}"
+                                        CornerRadius="2"
+                                        Margin="0,10,0,0"
+                                        Height="112"
+                                        Visibility="{Binding IsLogExpanded, Converter={StaticResource BoolToVis}}">
+                                    <TextBox Text="{Binding LogText, Mode=OneWay}"
+                                             IsReadOnly="True"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             FontFamily="{StaticResource NeoMonoFont}"
+                                             FontSize="10"
+                                             Foreground="{StaticResource NeoInkBrush}"
+                                             Padding="8"
+                                             TextWrapping="Wrap"
+                                             VerticalScrollBarVisibility="Auto" />
+                                </Border>
+                            </StackPanel>
+                        </theme:NeoCard>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
