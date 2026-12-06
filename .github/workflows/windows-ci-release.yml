@@ -1,0 +1,106 @@
+name: Windows Build, Test & Release
+
+on:
+  push:
+    branches:
+      - main
+      - Development-Branch
+      - Windows-Variant-Development
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+      - Development-Branch
+    paths:
+      - "Windows/**"
+      - ".github/workflows/windows-ci-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build & Test (win-x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Run MYTDLPCore unit tests
+        run: dotnet test Windows/tests/MYTDLPCore.Tests/MYTDLPCore.Tests.csproj --configuration Release --verbosity normal
+
+      - name: Build standalone MYT-DLP.exe
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Windows/Scripts/build-exe.ps1 -Runtime win-x64 -Configuration Release
+
+      # -----------------------------------------------------------------------
+      # OPTIONAL AUTHENTICODE SIGNING HOOK (uncomment after onboarding)
+      #
+      # Option A — SignPath Foundation (Free for Open Source):
+      #   SignPath signs the uploaded artifact below directly via its GitHub App,
+      #   or via `signpath/github-action-submit-signing-request@v2`.
+      #   See: https://signpath.org/
+      #
+      # Option B — Microsoft Azure Artifact Signing (Trusted Signing):
+      #   - name: Sign MYT-DLP.exe with Azure Artifact Signing
+      #     uses: azure/trusted-signing-action@v0.5.14
+      #     with:
+      #       azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+      #       azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+      #       azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+      #       endpoint: https://eus.codesigning.azure.net/
+      #       trusted-signing-account-name: ${{ secrets.TRUSTED_SIGNING_ACCOUNT }}
+      #       certificate-profile-name: ${{ secrets.TRUSTED_SIGNING_PROFILE }}
+      #       files-folder: Windows/dist
+      #       files-folder-filter: MYT-DLP.exe
+      #       file-digest: SHA256
+      #       timestamp-rfc3161: http://timestamp.acs.microsoft.com
+      #       timestamp-digest: SHA256
+      # -----------------------------------------------------------------------
+
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Path "Windows/dist/MYT-DLP.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  MYT-DLP.exe" | Out-File -FilePath "Windows/dist/MYT-DLP-win-x64.sha256.txt" -Encoding ascii
+          Get-Content "Windows/dist/MYT-DLP-win-x64.sha256.txt"
+
+      - name: Upload MYT-DLP.exe build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MYT-DLP-win-x64
+          path: |
+            Windows/dist/MYT-DLP.exe
+            Windows/dist/MYT-DLP-win-x64.sha256.txt
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-and-test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Windows build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MYT-DLP-win-x64
+          path: release-assets
+
+      - name: Attach MYT-DLP.exe to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/MYT-DLP.exe
+            release-assets/MYT-DLP-win-x64.sha256.txt
