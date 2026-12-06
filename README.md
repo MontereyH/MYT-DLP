@@ -63,7 +63,11 @@ Open the **SETTINGS** tab (or press `⌘,` on macOS / `Ctrl+,` on Windows) whene
 - **Enable metadata, cover art, concurrent downloads**, and **browser cookies** for age-restricted, members-only, or private playlists.
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 - **Switch themes (macOS)**: Scroll to the bottom of Settings and click **APPEARANCE & THEME** to switch between the default **Neo-Brutalist** look and a classic brushed-aluminum **Skeuomorphic** theme—complete with a matching dynamic macOS Dock icon.
+=======
+- **Switch themes (secretly tucked away)**: Scroll to the bottom of Settings and click **APPEARANCE & THEME** to switch between **Neo-Brutalist** (default on fresh installs), **Mac OS 9 (Platinum)** (late-90s Mac OS 8/9 Platinum chrome, horizontal pinstripe titlebar, double-bordered default buttons, and Susan Kare pixel-art icon), **Classic macOS (Aqua)** (Pre-Yosemite OS X Aqua chrome, metallic unified toolbar, glossy gel controls, and striped Aqua progress bars), **Liquid Glass (Light)**, and **Liquid Glass (Dark)** (modern macOS translucent glass windows with floating native Liquid Glass navigation pills)—each with its own dynamic macOS Dock icon.
+>>>>>>> Stashed changes
 =======
 - **Switch themes (secretly tucked away)**: Scroll to the bottom of Settings and click **APPEARANCE & THEME** to switch between **Neo-Brutalist** (default on fresh installs), **Mac OS 9 (Platinum)** (late-90s Mac OS 8/9 Platinum chrome, horizontal pinstripe titlebar, double-bordered default buttons, and Susan Kare pixel-art icon), **Classic macOS (Aqua)** (Pre-Yosemite OS X Aqua chrome, metallic unified toolbar, glossy gel controls, and striped Aqua progress bars), **Liquid Glass (Light)**, and **Liquid Glass (Dark)** (modern macOS translucent glass windows with floating native Liquid Glass navigation pills)—each with its own dynamic macOS Dock icon.
 >>>>>>> Stashed changes
