@@ -9,6 +9,10 @@ public struct SettingsView: View {
 
     @State private var showAppearanceDrawer: Bool = false
 
+    private var themeStyle: any AppThemeStyle {
+        AppThemeRegistry.style(for: appTheme)
+    }
+
     public init() {}
 
     public var body: some View {
@@ -64,7 +68,7 @@ public struct SettingsView: View {
                 if let error = dependencyManager.lastError {
                     Text(error)
                         .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                        .foregroundStyle(AppThemeRegistry.style(for: appTheme).primaryTextColor)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .neoSubCardSurface(tint: NeoPalette.coral.opacity(0.25))
@@ -87,7 +91,7 @@ public struct SettingsView: View {
                                 ForEach(Array(dependencyManager.installLogs.enumerated()), id: \.offset) { _, line in
                                     Text(line)
                                         .font(.system(size: 10, design: .monospaced))
-                                        .foregroundStyle(NeoPalette.ink)
+                                        .foregroundStyle(themeStyle.primaryTextColor)
                                         .textSelection(.enabled)
                                 }
                             }
@@ -102,9 +106,10 @@ public struct SettingsView: View {
                 HStack(spacing: 10) {
                     Text("BIN PATH:")
                         .font(.system(size: 10, weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.black.opacity(0.65))
+                        .foregroundStyle(themeStyle.secondaryTextColor)
                     Text(dependencyManager.binDirectory.path)
                         .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundStyle(themeStyle.primaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer()
@@ -136,7 +141,7 @@ public struct SettingsView: View {
                     }
                     Text(info.id.subtitle)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.black.opacity(0.68))
+                        .foregroundStyle(themeStyle.secondaryTextColor)
                 }
 
                 Spacer()
@@ -187,7 +192,7 @@ public struct SettingsView: View {
                 HStack(spacing: 10) {
                     Text(settingsStore.settings.downloadDirectoryPath)
                         .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundStyle(NeoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .padding(.horizontal, 12)
@@ -351,9 +356,10 @@ public struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Max concurrent downloads")
                             .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(themeStyle.primaryTextColor)
                         Text("Number of parallel yt-dlp jobs when downloading playlists or batches")
                             .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.black.opacity(0.68))
+                            .foregroundStyle(themeStyle.secondaryTextColor)
                     }
                     Spacer()
                     ForEach(1...4, id: \.self) { count in
@@ -369,9 +375,10 @@ public struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Browser cookies (--cookies-from-browser)")
                             .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(themeStyle.primaryTextColor)
                         Text("Optional: use signed-in browser cookies for age-restricted, members-only, or private playlists")
                             .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.black.opacity(0.68))
+                            .foregroundStyle(themeStyle.secondaryTextColor)
                     }
                     Spacer()
                     Picker("", selection: $settingsStore.settings.cookieBrowser) {
@@ -389,7 +396,9 @@ public struct SettingsView: View {
     // MARK: - 5. Hidden Appearance & Theme Switcher
 
     private var hiddenAppearanceSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let style = AppThemeRegistry.style(for: appTheme)
+
+        return VStack(alignment: .leading, spacing: 10) {
             Button {
                 withAnimation(.easeInOut(duration: 0.16)) {
                     showAppearanceDrawer.toggle()
@@ -398,10 +407,10 @@ public struct SettingsView: View {
                 HStack(spacing: 8) {
                     Image(systemName: showAppearanceDrawer ? "chevron.down" : "chevron.right")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(appTheme == .neoBrutalist ? Color.black.opacity(0.55) : SkeuoPalette.mutedInk)
+                        .foregroundStyle(style.secondaryTextColor)
                     Text("APPEARANCE & THEME")
                         .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(appTheme == .neoBrutalist ? Color.black.opacity(0.62) : SkeuoPalette.mutedInk)
+                        .foregroundStyle(style.secondaryTextColor)
                     NeoBadge(settingsStore.settings.theme.displayName.uppercased(), fill: NeoPalette.mutedSurface)
                     Spacer()
                 }
@@ -416,7 +425,7 @@ public struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         NeoSectionHeader("THEME & APP ICON")
 
-                        HStack(spacing: 14) {
+                        VStack(spacing: 10) {
                             ForEach(AppTheme.allCases) { themeOption in
                                 themeChoiceCard(for: themeOption)
                             }
@@ -430,6 +439,7 @@ public struct SettingsView: View {
 
     private func themeChoiceCard(for themeOption: AppTheme) -> some View {
         let isSelected = settingsStore.settings.theme == themeOption
+        let style = AppThemeRegistry.style(for: appTheme)
 
         return Button {
             settingsStore.settings.theme = themeOption
@@ -445,14 +455,14 @@ public struct SettingsView: View {
                     HStack(spacing: 8) {
                         Text(themeOption.displayName.uppercased())
                             .font(.system(size: 12.5, weight: .black, design: .monospaced))
-                            .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                            .foregroundStyle(style.primaryTextColor)
                         if isSelected {
                             NeoBadge("ACTIVE", fill: NeoPalette.mint)
                         }
                     }
                     Text(themeOption.subtitle)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(appTheme == .neoBrutalist ? Color.black.opacity(0.68) : SkeuoPalette.mutedInk)
+                        .foregroundStyle(style.secondaryTextColor)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -461,7 +471,7 @@ public struct SettingsView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .neoSubCardSurface(tint: isSelected ? (appTheme == .neoBrutalist ? NeoPalette.yellow.opacity(0.32) : NeoPalette.cyan.opacity(0.14)) : nil)
+            .neoSubCardSurface(tint: isSelected ? style.selectedChoiceTint : nil)
         }
         .buttonStyle(.plain)
     }

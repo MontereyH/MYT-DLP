@@ -19,6 +19,10 @@ public struct BatchWorkspaceView: View {
         self._selectedTab = selectedTab
     }
 
+    private var themeStyle: any AppThemeStyle {
+        AppThemeRegistry.style(for: appTheme)
+    }
+
     private var canStartBatch: Bool {
         downloadManager.sanitizedBatchFolderName != nil
             && !downloadManager.batchEntries.isEmpty
@@ -66,15 +70,15 @@ public struct BatchWorkspaceView: View {
             HStack(spacing: 14) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 22, weight: .black))
-                    .foregroundStyle(NeoPalette.ink)
+                    .foregroundStyle(themeStyle.primaryTextColor)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("REQUIRED TOOLS NOT INSTALLED")
                         .font(.system(size: 13, weight: .black))
-                        .foregroundStyle(NeoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                     Text("Install yt-dlp and ffmpeg (plus deno) directly into MYT-DLP with one click.")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(NeoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                 }
 
                 Spacer()
@@ -121,7 +125,7 @@ public struct BatchWorkspaceView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "folder.fill")
                             .font(.system(size: 14, weight: .black))
-                            .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.mutedInk)
+                            .foregroundStyle(themeStyle.secondaryTextColor)
 
                         TextField(
                             "e.g. Road Trip Mix, Study Beats, Saved Talks...",
@@ -129,7 +133,7 @@ public struct BatchWorkspaceView: View {
                         )
                         .textFieldStyle(.plain)
                         .font(.system(size: 14, weight: .bold, design: .monospaced))
-                        .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 10)
@@ -147,14 +151,14 @@ public struct BatchWorkspaceView: View {
                 HStack(spacing: 10) {
                     Text("SAVE TO:")
                         .font(.system(size: 10, weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.black.opacity(0.65))
+                        .foregroundStyle(themeStyle.secondaryTextColor)
 
                     Text(destinationPreviewPath)
                         .font(.system(size: 11, weight: .bold, design: .monospaced))
                         .foregroundStyle(
                             downloadManager.resolvedBatchDestinationURL != nil
-                                ? (appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
-                                : Color.black.opacity(0.48)
+                                ? themeStyle.primaryTextColor
+                                : themeStyle.subtleTextColor
                         )
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -211,7 +215,7 @@ public struct BatchWorkspaceView: View {
                     if quickAddInput.isEmpty {
                         Text("Paste one or multiple YouTube / YouTube Music URLs (one per line) and click ADD LINKS.\nEach link automatically gets its YouTube or YT Music default format.")
                             .font(.system(size: 12.5, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Color.black.opacity(0.38))
+                            .foregroundStyle(themeStyle.placeholderTextColor)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 10)
                             .allowsHitTesting(false)
@@ -221,7 +225,7 @@ public struct BatchWorkspaceView: View {
                         .lineLimit(1...4)
                         .textFieldStyle(.plain)
                         .font(.system(size: 13, weight: .bold, design: .monospaced))
-                        .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                         .onKeyPress(.return) {
@@ -237,7 +241,7 @@ public struct BatchWorkspaceView: View {
                 HStack(spacing: 10) {
                     Text("MIX YOUTUBE & YT MUSIC FREELY · PLAYLIST LINKS AUTO-EXPAND INTO YOUR FOLDER")
                         .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color.black.opacity(0.6))
+                        .foregroundStyle(themeStyle.subtleTextColor)
 
                     Spacer()
 
@@ -313,7 +317,7 @@ public struct BatchWorkspaceView: View {
                             NeoBadge("EXPANDING PLAYLISTS", fill: NeoPalette.cyan)
                             Text(downloadManager.batchExpansionProgressText.isEmpty ? "Fetching playlist tracks via yt-dlp..." : downloadManager.batchExpansionProgressText)
                                 .font(.system(size: 12, weight: .bold, design: .monospaced))
-                                .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                                .foregroundStyle(themeStyle.primaryTextColor)
                             Spacer()
                             Button("CANCEL") {
                                 downloadManager.cancelBatchExpansion()
@@ -322,7 +326,7 @@ public struct BatchWorkspaceView: View {
                         }
                         ProgressView()
                             .progressViewStyle(.linear)
-                            .tint(NeoPalette.ink)
+                            .tint(themeStyle.progressTintColor)
                     }
                     .padding(12)
                     .neoSubCardSurface(tint: NeoPalette.cyan.opacity(0.16))
@@ -332,7 +336,7 @@ public struct BatchWorkspaceView: View {
                     HStack(spacing: 10) {
                         Text(error)
                             .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                         Spacer()
                         if let partialQueueBanner {
                             Button(partialQueueBanner) {
@@ -354,13 +358,13 @@ public struct BatchWorkspaceView: View {
                     VStack(spacing: 10) {
                         Image(systemName: "rectangle.stack.badge.plus")
                             .font(.system(size: 28, weight: .black))
-                            .foregroundStyle(Color.black.opacity(0.45))
+                            .foregroundStyle(themeStyle.placeholderTextColor)
                         Text("NO LINKS ADDED YET")
                             .font(.system(size: 13, weight: .black, design: .monospaced))
-                            .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                         Text("Paste one or more YouTube / YouTube Music URLs above to list them here and customize each link's format.")
                             .font(.system(size: 11.5, weight: .medium))
-                            .foregroundStyle(Color.black.opacity(0.62))
+                            .foregroundStyle(themeStyle.secondaryTextColor)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 26)
@@ -383,7 +387,7 @@ public struct BatchWorkspaceView: View {
                     if downloadManager.batchEntries.isEmpty {
                         Text("ADD LINKS ABOVE AND NAME YOUR FOLDER TO START")
                             .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color.black.opacity(0.6))
+                            .foregroundStyle(themeStyle.subtleTextColor)
                     } else if downloadManager.sanitizedBatchFolderName == nil {
                         HStack(spacing: 6) {
                             Image(systemName: "exclamationmark.circle.fill")
@@ -391,12 +395,12 @@ public struct BatchWorkspaceView: View {
                                 .foregroundStyle(NeoPalette.coral)
                             Text("ENTER A FOLDER NAME IN STEP 1 TO ENABLE BATCH DOWNLOAD")
                                 .font(.system(size: 10.5, weight: .black, design: .monospaced))
-                                .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                                .foregroundStyle(themeStyle.primaryTextColor)
                         }
                     } else if let sanitized = downloadManager.sanitizedBatchFolderName {
                         Text("ALL \(downloadManager.batchEntries.count) LINK\(downloadManager.batchEntries.count == 1 ? "" : "S") WILL DOWNLOAD INTO \"\(sanitized)\"")
                             .font(.system(size: 10.5, weight: .black, design: .monospaced))
-                            .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                             .lineLimit(1)
                     }
 
@@ -442,7 +446,7 @@ public struct BatchWorkspaceView: View {
         HStack(spacing: 10) {
             Text(String(format: "#%02d", index))
                 .font(.system(size: 11, weight: .black, design: .monospaced))
-                .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                .foregroundStyle(themeStyle.primaryTextColor)
                 .frame(width: 30, alignment: .leading)
 
             NeoBadge(entry.sourceKind.badgeLabel, fill: badgeColor(for: entry.sourceKind))
@@ -451,7 +455,7 @@ public struct BatchWorkspaceView: View {
                 HStack(spacing: 6) {
                     Text(entry.url)
                         .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .help(entry.url)
@@ -463,14 +467,14 @@ public struct BatchWorkspaceView: View {
 
                 if entry.isVideoInPlaylist {
                     HStack(spacing: 6) {
-                        compactTogglePill(
+                        ThemeCompactTogglePill(
                             "VIDEO ONLY",
                             isSelected: entry.singleVideoOnly,
                             activeColor: NeoPalette.mint
                         ) {
                             downloadManager.updateBatchSingleVideoOnly(id: entry.id, singleVideoOnly: true)
                         }
-                        compactTogglePill(
+                        ThemeCompactTogglePill(
                             "FULL PLAYLIST",
                             isSelected: !entry.singleVideoOnly,
                             activeColor: NeoPalette.lavender
@@ -512,7 +516,7 @@ public struct BatchWorkspaceView: View {
                     }
                 }
             } label: {
-                compactMenuLabel(
+                ThemeMenuPill(
                     title: entry.format.displayName,
                     fill: entry.format.kind == .audio ? NeoPalette.magenta : NeoPalette.yellow
                 )
@@ -536,7 +540,7 @@ public struct BatchWorkspaceView: View {
                         }
                     }
                 } label: {
-                    compactMenuLabel(title: entry.resolution.shortLabel, fill: NeoPalette.mint)
+                    ThemeMenuPill(title: entry.resolution.shortLabel, fill: NeoPalette.mint)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
@@ -555,7 +559,7 @@ public struct BatchWorkspaceView: View {
                         }
                     }
                 } label: {
-                    compactMenuLabel(title: entry.bitrate.shortLabel, fill: NeoPalette.mint)
+                    ThemeMenuPill(title: entry.bitrate.shortLabel, fill: NeoPalette.mint)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
@@ -578,106 +582,6 @@ public struct BatchWorkspaceView: View {
         .neoSubCardSurface()
     }
 
-    @ViewBuilder
-    private func compactMenuLabel(title: String, fill: Color) -> some View {
-        switch appTheme {
-        case .neoBrutalist:
-            HStack(spacing: 5) {
-                Text(title)
-                    .font(.system(size: 11, weight: .black, design: .monospaced))
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .black))
-            }
-            .foregroundStyle(NeoPalette.ink)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .background(fill)
-            .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .stroke(NeoPalette.ink, lineWidth: 2)
-            )
-
-        case .skeuomorphic:
-            let tone = SkeuoPalette.tone(for: fill)
-            HStack(spacing: 5) {
-                Text(title)
-                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 8.5, weight: .bold))
-            }
-            .foregroundStyle(tone.textColor)
-            .shadow(
-                color: tone.textIsLight ? Color.black.opacity(0.4) : Color.white.opacity(0.75),
-                radius: 0,
-                x: 0,
-                y: tone.textIsLight ? -0.5 : 0.5
-            )
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .background {
-                ZStack {
-                    tone.gradient
-                    VStack(spacing: 0) {
-                        Color.white.opacity(0.32)
-                        Color.clear
-                    }
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .stroke(tone.border, lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(0.14), radius: 1.5, x: 0, y: 1)
-        }
-    }
-
-    private func compactTogglePill(
-        _ title: String,
-        isSelected: Bool,
-        activeColor: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            switch appTheme {
-            case .neoBrutalist:
-                Text(title)
-                    .font(.system(size: 9.5, weight: .black, design: .monospaced))
-                    .foregroundStyle(NeoPalette.ink)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(isSelected ? activeColor : NeoPalette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .stroke(NeoPalette.ink, lineWidth: 1.5)
-                    )
-
-            case .skeuomorphic:
-                let tone = SkeuoPalette.tone(for: isSelected ? activeColor : NeoPalette.surface)
-                Text(title)
-                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                    .foregroundStyle(isSelected ? tone.textColor : SkeuoPalette.ink)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background {
-                        if isSelected {
-                            tone.gradient
-                        } else {
-                            SkeuoPalette.subCardGradient
-                        }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .stroke(isSelected ? tone.border : SkeuoPalette.border, lineWidth: 1)
-                    )
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
     // MARK: - Active Strip Card
 
     private func activeStripCard(item: DownloadItem) -> some View {
@@ -693,10 +597,11 @@ public struct BatchWorkspaceView: View {
                         Text(item.title)
                             .font(.system(size: 12, weight: .bold))
                             .lineLimit(1)
-                            .foregroundStyle(NeoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                         Spacer()
                         Text("\(Int((item.progress * 100).rounded()))%")
                             .font(.system(size: 12, weight: .black, design: .monospaced))
+                            .foregroundStyle(themeStyle.primaryTextColor)
                     }
                     NeoProgressBar(value: item.progress, fill: NeoPalette.mint, height: 14)
                 }

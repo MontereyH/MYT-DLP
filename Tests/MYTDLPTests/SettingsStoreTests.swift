@@ -68,4 +68,34 @@ struct SettingsStoreTests {
         #expect(reloaded.settings.maxConcurrentDownloads == 3)
         #expect(reloaded.settings.theme == .neoBrutalist)
     }
+
+    @Test("Migrates legacy skeuomorphic theme JSON to Classic macOS and persists Liquid Glass")
+    func migratesLegacySkeuomorphicAndPersistsLiquidGlass() {
+        let (suiteName, defaults) = makeIsolatedDefaults()
+        defer { clearIsolatedDefaults(suiteName: suiteName, defaults: defaults) }
+
+        let legacySkeuoJSON = """
+        {
+          "theme": "skeuomorphic"
+        }
+        """
+        storeRawSettingsJSON(legacySkeuoJSON, in: defaults)
+
+        let migrated = SettingsStore(userDefaults: defaults)
+        #expect(migrated.settings.theme == .classicMacOS)
+        #expect(migrated.settings.theme == .skeuomorphic)
+
+        migrated.settings.theme = .liquidGlass
+        let reloadedLight = SettingsStore(userDefaults: defaults)
+        #expect(reloadedLight.settings.theme == .liquidGlass)
+
+        reloadedLight.settings.theme = .liquidGlassDark
+        let reloadedDark = SettingsStore(userDefaults: defaults)
+        #expect(reloadedDark.settings.theme == .liquidGlassDark)
+
+        reloadedDark.settings.theme = .macOS9
+        let reloadedOS9 = SettingsStore(userDefaults: defaults)
+        #expect(reloadedOS9.settings.theme == .macOS9)
+        #expect(AppTheme.allCases == [.neoBrutalist, .macOS9, .classicMacOS, .liquidGlass, .liquidGlassDark])
+    }
 }

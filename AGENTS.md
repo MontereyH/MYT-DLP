@@ -51,8 +51,14 @@ Sources/
   MYTDLP/
     MYTDLPApp.swift                 # AppDelegate (NSApp.setActivationPolicy(.regular)) + root WindowGroup + dynamic theme/icon wiring
     Theme/
-      AppIconManager.swift          # Runtime CoreGraphics NSImage icon renderer + NSApplication.applicationIconImage switcher
-      NeoBrutalTheme.swift          # Dual-theme system (@Environment(\.appTheme)): Neo-Brutalist & Skeuomorphic primitives + surface modifiers
+      ThemeProtocol.swift           # AppThemeStyle protocol, AppThemeRegistry (extensible for custom themes), @Environment(\.appTheme), Color(hex:), icon geometry helpers
+      ThemeComponents.swift         # Shared themed SwiftUI primitives delegating to AppThemeRegistry.style(for:)
+      AppIconManager.swift          # Cached runtime CoreGraphics NSImage icon renderer delegating to each theme's drawAppIcon(in:size:)
+      NeoBrutalistTheme.swift       # Neo-Brutalist theme implementation (NeoPalette + flat ink borders & hard offset shadows)
+      MacOS9PlatinumTheme.swift     # Mac OS 8/9 Platinum theme (late-90s Appearance Manager bevels, pinstripe titlebar, double-bordered default buttons, Susan Kare 32x32 pixel icon)
+      ClassicMacOSTheme.swift       # Classic macOS (Pre-Yosemite OS X 10.6–10.9 Aqua) theme implementation (unified metallic toolbar, Aqua gel controls, striped progress bar)
+      LiquidGlassTheme.swift        # Apple Liquid Glass (Light) theme: translucent behind-window glass, floating native GlassEffectContainer navbar, light glass surfaces
+      LiquidGlassDarkTheme.swift    # Apple Liquid Glass (Dark) theme: dark smoked translucent behind-window glass, floating glass navbar, luminous dark accents
     Views/
       MainWindowView.swift          # Top bar, DOWNLOAD / BATCH / QUEUE / SETTINGS tabs, header dependency status pill
       DownloadWorkspaceView.swift   # URL entry, auto-switching format bar, playlist picker, active strip
@@ -161,15 +167,18 @@ Windows/
 
 ---
 
-## 4. UI & Design System Conventions (`NeoBrutalTheme.swift` & `AppIconManager.swift`)
+## 4. UI & Design System Conventions (`Sources/MYTDLP/Theme/`)
 
-- **Dual Theme Architecture (`@Environment(\.appTheme)`)**:
-  - `AppSettings.theme` (`AppTheme`: `.neoBrutalist` default or `.skeuomorphic`) is injected at the root window via `.environment(\.appTheme, settingsStore.settings.theme)`.
-  - `AppSettings` uses custom backward-compatible `init(from:)` (`decodeIfPresent`) so legacy `UserDefaults` payloads without `"theme"` default cleanly to `.neoBrutalist`.
-  - **Neo-Brutalist (`NeoPalette`)**: Warm cream canvas (`#FFFDF5`), white surfaces, `2–3pt` solid black strokes, crisp `2–4pt` corner radii, hard unblurred offset shadows (`2–6pt`), and tactile press-down translation.
-  - **Skeuomorphic (`SkeuoPalette`)**: Brushed anodized aluminum canvas with hairline texture, multi-stop 3D lighting gradients, glossy upper-half specular reflections, recessed inner-shadow wells (`.neoRecessedSurface`), soft layered drop shadows, machined chrome circular toggle knobs, and glossy Aqua progress tubes.
+- **Modular Extensible Theme Architecture (`AppThemeStyle` & `AppThemeRegistry`)**:
+  - `AppSettings.theme` (`AppTheme`: `.neoBrutalist` default on fresh installs, `.macOS9`, `.classicMacOS`, `.liquidGlass`, or `.liquidGlassDark`) is injected at the root window via `.environment(\.appTheme, settingsStore.settings.theme)`, alongside dynamic `.preferredColorScheme(...)` and `WindowAppearanceConfigurator` (`NSWindow.isOpaque` / `titlebarAppearsTransparent` / `appearance`).
+  - `AppSettings` and `AppTheme` use backward-compatible `init(from:)` decoding: legacy `UserDefaults` payloads without `"theme"` default to `.neoBrutalist`, and legacy `"skeuomorphic"` values seamlessly migrate to `.classicMacOS` (with a static `.skeuomorphic` alias on `AppTheme`).
+  - Each theme lives in its own dedicated file under `Sources/MYTDLP/Theme/` conforming to `AppThemeStyle` and registered in `AppThemeRegistry`, allowing new or custom themes to be added without branching inside views:
+    - **Neo-Brutalist** (`NeoBrutalistTheme.swift`): Warm cream canvas (`#FFFDF5`), white surfaces, `2–3pt` solid black strokes, crisp `2–4pt` corner radii, hard unblurred offset shadows (`2–6pt`), and tactile press-down translation.
+    - **Mac OS 9 (Platinum)** (`MacOS9PlatinumTheme.swift`): Late-90s Mac OS 8/9 Appearance Manager Platinum look — subtly dithered Platinum gray canvas (`#DDDDDD`), horizontal pinstripe titlebar with solid title plaque, chiseled Primary Group Boxes, Macintosh HIG 3px double-bordered default push buttons that invert on press, notebook tabs, 3-groove beveled toggles, barber-pole striped progress tracks, sunken `EditText` wells, and a 32×32 Susan Kare-inspired pixel-art Dock icon.
+    - **Classic macOS (Aqua)** (`ClassicMacOSTheme.swift`): Pre-Yosemite Mac OS X (10.6–10.9) Aqua look — cool light gray pinstripe canvas (cached hardware tile), unified metallic silver toolbar with etched dark text, crisp `NSBox` group panels, glossy Aqua blue gel primary buttons, white-to-silver push buttons, white recessed `NSTextField` wells, tiled candy-striped Aqua progress bars, and Aqua jewel Dock icon.
+    - **Liquid Glass (Light)** (`LiquidGlassTheme.swift`) & **Liquid Glass (Dark)** (`LiquidGlassDarkTheme.swift`): Modern macOS Apple Liquid Glass two-layer architecture — hardware `BehindWindowGlassView` (`NSVisualEffectView` `.hudWindow` + transparent `NSWindow`) for genuine translucent window glass, floating native `GlassEffectContainer` + `.glassEffect(...)` navigation pills on macOS 26+ (with lightweight fallback on macOS 14–15), and fast semi-translucent glass cards (zero per-card blur passes) with custom light and dark Liquid Glass Dock icons.
 - **Dynamic App Icon (`AppIconManager`)**:
-  - Renders cached 512×512 `NSImage` icons per `AppTheme` via `CoreGraphics` and applies them live to `NSApplication.shared.applicationIconImage` (plus the header brand mark) on launch and whenever `settings.theme` changes.
+  - Renders cached 512×512 `NSImage` icons per `AppTheme` via `AppThemeRegistry.style(for:).drawAppIcon(in:size:)` and applies them live to `NSApplication.shared.applicationIconImage` (plus the header brand mark) on launch and whenever `settings.theme` changes.
   - The theme switcher is tucked inside a collapsed `APPEARANCE & THEME` disclosure section at the bottom of `SettingsView`.
 - **Activation**: `AppDelegate` calls `NSApp.setActivationPolicy(.regular)` and `NSApp.activate(ignoringOtherApps: true)` so SwiftPM-built GUI binaries get a proper menu bar, Dock icon, and keyboard focus.
 
