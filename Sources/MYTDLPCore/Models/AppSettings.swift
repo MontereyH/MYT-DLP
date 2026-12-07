@@ -3,14 +3,23 @@ import Combine
 
 public enum AppTheme: String, Codable, CaseIterable, Identifiable, Sendable {
     case neoBrutalist
-    case skeuomorphic
+    case macOS9
+    case classicMacOS
+    case liquidGlass
+    case liquidGlassDark
+
+    /// Backward-compatible alias for code and tests referencing `.skeuomorphic`.
+    public static let skeuomorphic: AppTheme = .classicMacOS
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
         case .neoBrutalist: return "Neo-Brutalist"
-        case .skeuomorphic: return "Skeuomorphic"
+        case .macOS9: return "Mac OS 9 (Platinum)"
+        case .classicMacOS: return "Classic macOS (Aqua)"
+        case .liquidGlass: return "Liquid Glass (Light)"
+        case .liquidGlassDark: return "Liquid Glass (Dark)"
         }
     }
 
@@ -18,8 +27,33 @@ public enum AppTheme: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .neoBrutalist:
             return "High-contrast flat blocks, thick black ink borders, and hard offset shadows"
-        case .skeuomorphic:
-            return "Brushed aluminum, tactile 3D beveled controls, glossy gradients, and realistic shadows"
+        case .macOS9:
+            return "Late-90s Mac OS 8/9 Platinum chrome, horizontal pinstripe titlebar, double-bordered default buttons, and Susan Kare pixel icon"
+        case .classicMacOS:
+            return "Pre-Yosemite Mac OS X Aqua chrome, unified metallic toolbars, glossy gel buttons, and striped progress bars"
+        case .liquidGlass:
+            return "Modern macOS light Liquid Glass with translucent window backdrop, floating glass navigation, and specular rims"
+        case .liquidGlassDark:
+            return "Modern macOS dark Liquid Glass with smoked translucent window glass, floating glass pills, and luminous accents"
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self)
+        switch raw {
+        case "neoBrutalist":
+            self = .neoBrutalist
+        case "macOS9":
+            self = .macOS9
+        case "classicMacOS", "skeuomorphic":
+            self = .classicMacOS
+        case "liquidGlass":
+            self = .liquidGlass
+        case "liquidGlassDark":
+            self = .liquidGlassDark
+        default:
+            self = .neoBrutalist
         }
     }
 }

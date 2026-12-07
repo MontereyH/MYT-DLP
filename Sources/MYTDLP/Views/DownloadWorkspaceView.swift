@@ -25,6 +25,10 @@ public struct DownloadWorkspaceView: View {
         self._selectedTab = selectedTab
     }
 
+    private var themeStyle: any AppThemeStyle {
+        AppThemeRegistry.style(for: appTheme)
+    }
+
     private var analysis: InputAnalysis {
         URLInspector.analyze(urlInput)
     }
@@ -73,15 +77,15 @@ public struct DownloadWorkspaceView: View {
             HStack(spacing: 14) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 22, weight: .black))
-                    .foregroundStyle(NeoPalette.ink)
+                    .foregroundStyle(themeStyle.primaryTextColor)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("REQUIRED TOOLS NOT INSTALLED")
                         .font(.system(size: 13, weight: .black))
-                        .foregroundStyle(NeoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                     Text("Install yt-dlp and ffmpeg (plus deno) directly into MYT-DLP with one click.")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(NeoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                 }
 
                 Spacer()
@@ -145,7 +149,7 @@ public struct DownloadWorkspaceView: View {
                     if urlInput.isEmpty {
                         Text("https://www.youtube.com/watch?v=...  or  https://music.youtube.com/watch?v=...\nPaste one URL, a playlist link, or multiple URLs (one per line).")
                             .font(.system(size: 13, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Color.black.opacity(0.38))
+                            .foregroundStyle(themeStyle.placeholderTextColor)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 11)
                             .allowsHitTesting(false)
@@ -155,7 +159,7 @@ public struct DownloadWorkspaceView: View {
                         .lineLimit(1...5)
                         .textFieldStyle(.plain)
                         .font(.system(size: 13, weight: .bold, design: .monospaced))
-                        .foregroundStyle(NeoPalette.ink)
+                        .foregroundStyle(themeStyle.primaryTextColor)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                         .onKeyPress(.return) {
@@ -182,11 +186,11 @@ public struct DownloadWorkspaceView: View {
                     } else if analysis.hasValidURL && analysis.primarySourceKind == .youtubeMusic {
                         Text("YT MUSIC DETECTED — AUTO-CONFIGURED FOR \(settingsStore.settings.defaultYouTubeMusicFormat.displayName)")
                             .font(.system(size: 11, weight: .black, design: .monospaced))
-                            .foregroundStyle(NeoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                     } else {
                         Text("PRESS RETURN TO START · MULTI-LINE PASTE FOR BATCH")
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color.black.opacity(0.6))
+                            .foregroundStyle(themeStyle.subtleTextColor)
                     }
 
                     Spacer()
@@ -247,9 +251,10 @@ public struct DownloadWorkspaceView: View {
                         }
                     }
 
+                    let style = AppThemeRegistry.style(for: appTheme)
                     Rectangle()
-                        .fill(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.border)
-                        .frame(width: appTheme == .neoBrutalist ? 2 : 1, height: 26)
+                        .fill(style.dividerColor)
+                        .frame(width: style.dividerWidth, height: 26)
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -273,7 +278,7 @@ public struct DownloadWorkspaceView: View {
                     if selectedKind == .video {
                         Text("QUALITY:")
                             .font(.system(size: 11, weight: .black, design: .monospaced))
-                            .foregroundStyle(NeoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
 
                         ForEach(VideoResolution.allCases) { res in
                             NeoChip(res.shortLabel, isSelected: selectedResolution == res, activeColor: NeoPalette.mint) {
@@ -284,12 +289,12 @@ public struct DownloadWorkspaceView: View {
                     } else if selectedFormat.isLosslessAudio {
                         Text("BITRATE:")
                             .font(.system(size: 11, weight: .black, design: .monospaced))
-                            .foregroundStyle(NeoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                         NeoBadge("LOSSLESS PCM / FLAC", fill: NeoPalette.mint)
                     } else {
                         Text("BITRATE:")
                             .font(.system(size: 11, weight: .black, design: .monospaced))
-                            .foregroundStyle(NeoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
 
                         ForEach(AudioBitrate.allCases) { rate in
                             NeoChip(rate.shortLabel, isSelected: selectedBitrate == rate, activeColor: NeoPalette.mint) {
@@ -304,9 +309,10 @@ public struct DownloadWorkspaceView: View {
                     HStack(spacing: 8) {
                         Text("SAVE TO:")
                             .font(.system(size: 10, weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.black.opacity(0.65))
+                            .foregroundStyle(themeStyle.secondaryTextColor)
                         Text(settingsStore.settings.downloadDirectoryURL.lastPathComponent)
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .foregroundStyle(themeStyle.primaryTextColor)
                             .lineLimit(1)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
@@ -336,10 +342,10 @@ public struct DownloadWorkspaceView: View {
                     }
                     ProgressView()
                         .progressViewStyle(.linear)
-                        .tint(NeoPalette.ink)
+                        .tint(themeStyle.progressTintColor)
                     Text("Fetching track list from yt-dlp...")
                         .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(Color.black.opacity(0.7))
+                        .foregroundStyle(themeStyle.secondaryTextColor)
                 } else if let error = downloadManager.inspectionError {
                     HStack {
                         NeoSectionHeader("3. COULD NOT LOAD PLAYLIST", badge: "ERROR", badgeColor: NeoPalette.coral)
@@ -350,7 +356,7 @@ public struct DownloadWorkspaceView: View {
                     }
                     Text(error)
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
-                        .foregroundStyle(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.ink)
+                        .foregroundStyle(AppThemeRegistry.style(for: appTheme).primaryTextColor)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .neoSubCardSurface(tint: NeoPalette.coral.opacity(0.22))
@@ -364,12 +370,12 @@ public struct DownloadWorkspaceView: View {
                                 Text("3. \(collection.title.uppercased())")
                                     .font(.system(size: 14, weight: .black))
                                     .lineLimit(1)
-                                    .foregroundStyle(NeoPalette.ink)
+                                    .foregroundStyle(themeStyle.primaryTextColor)
                                 NeoBadge("\(collection.selectedCount) SELECTED · \(collection.skippedCount) SKIPPED", fill: NeoPalette.mint)
                             }
                             Text("Uncheck any videos or tracks you want to skip.")
                                 .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(Color.black.opacity(0.68))
+                                .foregroundStyle(themeStyle.secondaryTextColor)
                         }
 
                         Spacer()
@@ -460,7 +466,7 @@ public struct DownloadWorkspaceView: View {
 
             Text(String(format: "#%02d", item.index))
                 .font(.system(size: 11, weight: .black, design: .monospaced))
-                .foregroundStyle(NeoPalette.ink)
+                .foregroundStyle(themeStyle.primaryTextColor)
                 .frame(width: 34, alignment: .leading)
 
             thumbnailView(url: item.thumbnailURL)
@@ -468,13 +474,13 @@ public struct DownloadWorkspaceView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(NeoPalette.ink)
+                    .foregroundStyle(themeStyle.primaryTextColor)
                     .lineLimit(1)
 
                 HStack(spacing: 8) {
                     Text(item.uploader)
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.black.opacity(0.68))
+                        .foregroundStyle(themeStyle.secondaryTextColor)
                         .lineLimit(1)
                     if item.sourceKind == .youtubeMusic {
                         NeoBadge("YT MUSIC", fill: NeoPalette.magenta)
@@ -500,7 +506,8 @@ public struct DownloadWorkspaceView: View {
     }
 
     private func thumbnailView(url: URL?) -> some View {
-        Group {
+        let style = AppThemeRegistry.style(for: appTheme)
+        return Group {
             if let url {
                 AsyncImage(url: url) { phase in
                     switch phase {
@@ -517,19 +524,19 @@ public struct DownloadWorkspaceView: View {
             }
         }
         .frame(width: 64, height: 38)
-        .clipShape(RoundedRectangle(cornerRadius: appTheme == .neoBrutalist ? 2 : 5, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: style.thumbnailCornerRadius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: appTheme == .neoBrutalist ? 2 : 5, style: .continuous)
-                .stroke(appTheme == .neoBrutalist ? NeoPalette.ink : SkeuoPalette.border, lineWidth: appTheme == .neoBrutalist ? 2 : 1)
+            RoundedRectangle(cornerRadius: style.thumbnailCornerRadius, style: .continuous)
+                .stroke(style.thumbnailBorderColor, lineWidth: style.thumbnailBorderWidth)
         )
     }
 
     private var placeholderThumbnail: some View {
         ZStack {
-            NeoPalette.mutedSurface
+            themeStyle.placeholderSurfaceColor
             Image(systemName: "play.rectangle.fill")
                 .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color.black.opacity(0.45))
+                .foregroundStyle(themeStyle.placeholderTextColor)
         }
     }
 
@@ -545,10 +552,11 @@ public struct DownloadWorkspaceView: View {
                         Text(item.title)
                             .font(.system(size: 12, weight: .bold))
                             .lineLimit(1)
-                            .foregroundStyle(NeoPalette.ink)
+                            .foregroundStyle(themeStyle.primaryTextColor)
                         Spacer()
                         Text("\(Int((item.progress * 100).rounded()))%")
                             .font(.system(size: 12, weight: .black, design: .monospaced))
+                            .foregroundStyle(themeStyle.primaryTextColor)
                     }
                     NeoProgressBar(value: item.progress, fill: NeoPalette.mint, height: 14)
                 }
